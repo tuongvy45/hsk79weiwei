@@ -1136,13 +1136,17 @@ function aiNote(t){const n=document.querySelector("#aibox .aiout .note");if(n)n.
 async function aiFetch(url,opt,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,{...opt,signal:ac.signal})}catch(e){throw {code:e&&e.name=="AbortError"?"timeout":"net"}}finally{clearTimeout(tm)}}
 async function aiErr(r){let m="";try{m=(await r.json()).error?.message||""}catch(e){}return m}
 const GM=[["gemini-flash-latest",{thinkingConfig:{thinkingLevel:"low"}}],["gemini-flash-latest",{}],["gemini-flash-lite-latest",{thinkingConfig:{thinkingLevel:"minimal"}}],["gemini-flash-lite-latest",{}],["gemini-2.5-flash",{thinkingConfig:{thinkingBudget:0}}],["gemini-2.5-flash-lite",{}]];
-async function aiDiag(){const c=aiCfg(),out=$("#aidiag");if(!c.k||!out)return;out.innerHTML="<p class='note'>Đang thử từng model, mỗi model tối đa 45 giây…</p>";const rows=[];let best=null;
- for(let i=0;i<GM.length;i++){const [m,extra]=GM[i],t0=Date.now();let res;
+async function aiDiag(){const c=aiCfg(),out=$("#aidiag");if(!c.k||!out)return;out.innerHTML="<p class='note'>Đang thử từng model (mỗi lần thử tốn 1 lượt miễn phí của model đó)…</p>";const rows=[];let best=null;
+ const seen=new Set();for(let i=0;i<GM.length;i++){const [m,extra]=GM[i],t0=Date.now();let res;if(seen.has(m)||aiBlocked(m)){continue}seen.add(m);
   try{const r=await aiFetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.k},body:JSON.stringify({contents:[{role:"user",parts:[{text:'Trả về đúng JSON {"ok":true}'}]}],generationConfig:{responseMimeType:"application/json",...extra}})},45000);
    const sec=((Date.now()-t0)/1000).toFixed(1);res=r.ok?"✓ "+sec+" giây":"✗ HTTP "+r.status+" "+(await aiErr(r)).slice(0,80);if(r.ok&&(best==null||+sec<best[1]))best=[i,+sec]}
   catch(e){res=e.code=="timeout"?"✗ quá 45 giây":"✗ lỗi mạng"}
   rows.push(`<li><b>${esc(m)}</b> ${extra.thinkingConfig?"(ít suy nghĩ)":""}: ${esc(res)}</li>`);out.innerHTML=`<ul class="note" style="padding-left:1.2em">${rows.join("")}</ul>`}
  if(best){try{localStorage.setItem("hsk.aim",best[0]);localStorage.setItem("hsk.aimf",best[0])}catch(e){}out.innerHTML+=`<p class="note">Đã chọn model nhanh nhất: <b>${esc(GM[best[0]][0])}</b>. Từ giờ trang chấm bằng model này.</p>`}}
+let last429="";
+const aiBlk=()=>{try{return JSON.parse(localStorage.getItem("hsk.aiblk")||"{}")}catch(e){return {}}};
+function aiBlock(m,until){const b=aiBlk();b[m]=until;try{localStorage.setItem("hsk.aiblk",JSON.stringify(b))}catch(e){}}
+const aiBlocked=m=>(aiBlk()[m]||0)>Date.now();
 const KEYAI={async json(prompt){const c=aiCfg();if(!c.k)throw {code:"nokey"};const t0=Date.now(),tick=setInterval(()=>aiNote(`Bé cỏ đang chấm bài… ${Math.round((Date.now()-t0)/1000)} giây`),1000);
  try{
  if(c.p=="claude"){const r=await aiFetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":c.k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,messages:[{role:"user",content:prompt}]})},90000);
@@ -1151,15 +1155,18 @@ const KEYAI={async json(prompt){const c=aiCfg();if(!c.k)throw {code:"nokey"};con
  const ALL=GM,errs=[];
  let tries=c.fast?[...ALL.slice(2),...ALL.slice(0,2)]:ALL.slice();const ok=localStorage.getItem("hsk.aim"+(c.fast?"f":""));if(ok!=null&&ALL[+ok]){const w=ALL[+ok];tries=[w,...tries.filter(x=>x!==w)]}
  for(const [m,extra] of tries){let r;const idx=ALL.findIndex(x=>x[0]==m&&JSON.stringify(x[1])==JSON.stringify(extra));
+  if(aiBlocked(m)){errs.push(m+": hết lượt, tạm bỏ qua");continue}
   try{r=await aiFetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.k},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:.2,...extra}})},45000)}
   catch(e){errs.push(m+": "+(e.code=="timeout"?"quá 45 giây":"lỗi mạng"));if(e.code=="net")throw {code:"net"};continue}
   if(r.ok){const j=await r.json(),cand=(j.candidates||[])[0];const txt=(cand?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("");
    if(!txt){errs.push(m+": trả lời trống ("+(cand?.finishReason||j.promptFeedback?.blockReason||"?")+")");continue}
    try{const out=pickJSON(txt);try{localStorage.setItem("hsk.aim"+(c.fast?"f":""),idx)}catch(_){}return out}catch(e){errs.push(m+": không đọc được kết quả");continue}}
   const msg=await aiErr(r);
-  if(r.status==429)throw {code:"rate_limited",msg};
+  if(r.status==429){const daily=/per day|PerDay|requests_per_day|retry in \d+h/i.test(msg),h=+(msg.match(/retry in (\d+)h/)||[])[1]||0,mm=+(msg.match(/(\d+)m[\d.]+s/)||[])[1]||0;
+   aiBlock(m,daily?Date.now()+(h*60+mm||60*12)*60000:Date.now()+60000);errs.push(m+": hết lượt "+(daily?"hôm nay":"trong phút này"));last429=msg;continue}
   if(/API key|API_KEY|permission|PERMISSION_DENIED|has not been used|disabled/i.test(msg)||r.status==401||r.status==403)throw {code:"badkey",msg};
   errs.push(m+": HTTP "+r.status+(msg?" "+msg.slice(0,100):""))}
+ if(errs.every(x=>/hết lượt/.test(x)))throw {code:"rate_limited",msg:"Tất cả model Gemini miễn phí đều đã hết lượt. Lượt theo ngày sẽ có lại vào khoảng 15:00 giờ Việt Nam."};
  throw {code:"bad",msg:errs.join(" | ")}
  }finally{clearInterval(tick)}}};
 const curAI=()=>AI||(aiCfg().k?KEYAI:null);
