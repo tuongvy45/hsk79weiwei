@@ -280,7 +280,11 @@ nav.tabs{background:transparent!important;backdrop-filter:blur(6px)}
 }
 .side .sb{display:flex;align-items:center;gap:10px;margin-bottom:6px}.side .sb img{width:52px;height:auto}.side .sb b{font-family:var(--display);font-size:22px;color:var(--pri);line-height:1.1}.side .sb small{display:block;color:var(--mute);font-size:13px}
 .side h4{margin:14px 6px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.side a.si,.side button.si{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:14px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:15.5px;text-decoration:none;cursor:pointer;text-align:left}
+.side a.si{display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px;border-radius:12px;color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
+.side .sg{border-top:1.5px solid var(--line);padding-top:6px;margin-top:6px}.side .sg summary{list-style:none;display:flex;align-items:center;gap:10px;padding:6px 12px;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);cursor:pointer;border-radius:12px}.side .sg summary::-webkit-details-marker{display:none}.side .sg summary::after{content:"▾";margin-left:auto;transition:transform .2s}.side .sg:not([open]) summary::after{transform:rotate(-90deg)}.side .sg summary:hover{background:var(--mint)}
+.side .sgb{display:flex;flex-direction:column;gap:2px}.side .sg .sgb{padding-left:8px}
+.side .ssel{margin:4px 0 6px 4px;width:calc(100% - 8px);padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px}
+.side .stools{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--line)}.side .tbtn{flex:1;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer}.side .tbtn:hover{border-color:var(--pri)}.side .tbtn[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri)}
 .side .si:hover{background:var(--mint)}.side .si.on{background:var(--pri);color:var(--on-pri)}
 .side .si .ic{width:22px;text-align:center}.side .si .ct{margin-left:auto;font-size:12px;font-weight:800;background:var(--pri-soft);color:var(--pri);border-radius:99px;padding:1px 8px}.side .si.on .ct{background:var(--on-pri)}
 .side .sl{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px}.side .sl button{padding:4px 11px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13px;cursor:pointer}.side .sl button.cur{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
@@ -872,17 +876,19 @@ const BOOKP=["book","vocab","grammar","reading","exercises","translate","review"
 const navSet=()=>BOOKP.includes(page)?["home",...BOOKP]:page=="idioms"?["home","idioms"]:page=="custom"?["home","custom"]:["home","dashboard"];
 function navHTML(){const ns=navSet();return PAGES.filter(p=>ns.includes(p[0])).map(p=>`<a href="#${p[0]}" class="tab ${page==p[0]?"on":""}">${p[1]} ${p[2]}</a>`).join("")}
 
-function sideHTML(){const inB=BOOKP.includes(page),bk=BKOF(BK),dn=(()=>{try{return due().length}catch(e){return 0}})();
- const it=(h,ic,t,ct="")=>`<a class="si ${page==h?"on":""}" href="#${h}"><span class="ic">${ic}</span>${t}${ct!==""&&ct!==0?`<span class="ct">${ct}</span>`:""}</a>`;
- const pr=(id,ic,t)=>{const b=$("#"+id);return `<button class="si" data-sideclick="${id}" aria-pressed="${b?b.getAttribute("aria-pressed"):"false"}"><span class="ic">${ic}</span>${b?esc(b.textContent.replace(/^[^\wÀ-ỹ]+/,"")):t}</button>`};
+const sideOpen=()=>{try{return JSON.parse(localStorage.getItem("hsk.side")||"{}")}catch(e){return {}}};
+function sideHTML(){const inB=BOOKP.includes(page),dn=(()=>{try{return due().length}catch(e){return 0}})(),so=sideOpen();
+ const it=(h,ic,t,ct)=>`<a class="si ${page==h?"on":""}" href="#${h}"><span class="ic">${ic}</span>${t}${ct?`<span class="ct">${ct}</span>`:""}</a>`;
+ const grp=(k,ic,t,body,def)=>`<details class="sg" data-sg="${k}" ${(so[k]??def)?"open":""}><summary><span class="ic">${ic}</span>${t}</summary><div class="sgb">${body}</div></details>`;
+ const pick=`<select class="ssel" data-lsel aria-label="Chọn sách và bài">${BKS.map(b=>`<optgroup label="${esc(b[2])}">${b[4].map(id=>`<option value="${id}" ${id==BK?"selected":""}>${esc(b[2])} · ${esc(BOOKS[id].META.tag)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+ const tb=(id,ic,t)=>{const el=$("#"+id);return `<button class="tbtn" data-sideclick="${id}" title="${esc(el?el.textContent.replace(/^[^\wÀ-ỹ]+/,""):t)}" aria-pressed="${el?el.getAttribute("aria-pressed")||"false":"false"}">${ic}</button>`};
  return `<div class="sb">${mimg("welcome")}<div><b>HSK 7–9</b><small>Góc tự học tiếng Trung</small></div></div>
- ${it("home","🏡","Trang chủ")}${it("dashboard","📊","Tổng quan")}
- <h4>${esc(META.name)}</h4><div class="sl">${bk[4].map(id=>`<button class="${id==BK?"cur":""}" data-book2="${id}" title="${esc(BOOKS[id].LESSON.title)}">${esc(BOOKS[id].META.tag)}</button>`).join("")}</div>
- ${it("book","🏫","Bài học")}${it("vocab","🌿","Từ vựng",VOCAB.length)}${it("grammar","✨","Ngữ pháp",GRAMMAR.length)}${it("reading","📖","Bài khoá")}${it("exercises","✏️","Bài tập")}${it("translate","💬","Luyện dịch")}${it("review","🔁","Ôn tập",dn)}
- <h4>Sách khác</h4>${BKS.filter(b=>b!==bk).map(b=>`<button class="si" data-book2="${b[4][0]}"><span class="ic">${b[1]}</span>${esc(b[2])}</button>`).join("")}
- <h4>Học thêm</h4>${it("idioms","🐲","Thành ngữ")}${it("custom","🌱","Từ vựng riêng")}
- <h4>Công cụ</h4>${pr("tpy","🔤","Ẩn pinyin")}${pr("tvi","👁️","Ẩn nghĩa")}<button class="si" data-sideclick="vbtn"><span class="ic">🔊</span>Giọng đọc</button><button class="si" data-sideclick="lbtn"><span class="ic">🎨</span>Giao diện</button>
- <div class="sfoot">${streak()?`🔥 ${streak()} ngày liên tiếp<br>`:""}Tiến độ lưu trên trình duyệt này.</div>`}
+ <div class="sgb">${it("home","🏡","Trang chủ")}${it("dashboard","📊","Tổng quan")}</div>
+ ${grp("book","📚","Học theo sách",`${pick}${it("book","🏫","Bài học")}${it("vocab","🌿","Từ vựng")}${it("grammar","✨","Ngữ pháp")}${it("reading","📖","Bài khoá")}${it("exercises","✏️","Bài tập")}${it("translate","💬","Luyện dịch")}${it("review","🔁","Ôn tập",dn)}`,true)}
+ ${grp("more","🍀","Học thêm",`${it("idioms","🐲","Thành ngữ")}${it("custom","🌱","Từ vựng riêng")}`,true)}
+ <div class="stools">${tb("tpy","拼","Ẩn pinyin")}${tb("tvi","义","Ẩn nghĩa")}${tb("vbtn","🔊","Giọng đọc")}${tb("lbtn","🎨","Giao diện")}</div>
+ <div class="sfoot">${streak()?`🔥 ${streak()} ngày liên tiếp`:"Tiến độ lưu trên trình duyệt này."}</div>`}
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.sg)return;const o=sideOpen();o[d.dataset.sg]=d.open;try{localStorage.setItem("hsk.side",JSON.stringify(o))}catch(_){}},true);
 function sideRender(){const el=$("#side");if(el)el.innerHTML=sideHTML()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sideclick]");if(!b)return;e.stopPropagation();const t=$("#"+b.dataset.sideclick);if(t){t.click();setTimeout(sideRender,30);if(/vbtn|lbtn/.test(b.dataset.sideclick))scrollTo({top:0,behavior:"smooth"})}},true);
 function render(){
