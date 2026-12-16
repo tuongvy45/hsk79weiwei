@@ -13,17 +13,17 @@
 /* Sticker-card layout (theo mẫu của người học), tông xanh matcha. 4 chế độ: sáng / tối / hệ thống / bảo vệ mắt. */
 :root,:root[data-look=light]{color-scheme:light;
 --bg:#FFFFFF;--soft:#EEF8F2;--card:#FFFFFF;--ink:#22362D;--mute:#6E8279;--line:#CFE8DA;
---pri:#21836A;--pri-soft:#CDEBDB;--on-pri:#FFFFFF;--sec:#7CC264;--mint:#E4F3EA;
+--pri:#21836A;--pri-soft:#CDEBDB;--on-pri:#FFFFFF;--on-pri-mute:#BFE8D4;--sec:#7CC264;--mint:#E4F3EA;
 --cream:#FFF3D6;--butter:#EBCB5A;--hl:#FFE27A;--hl-ink:#22362D;--sky:#3F7FBF;--sky-soft:#E3F1FF;
 --bad:#D9485F;--badbg:#FFE1E4;--shadow:#CFE8DA}
 :root[data-look=dark]{color-scheme:dark;
 --bg:#0F1915;--soft:#16251E;--card:#14211B;--ink:#E3EEE7;--mute:#94A99D;--line:#29443A;
---pri:#4CC59B;--pri-soft:#1D3A2F;--on-pri:#0F1915;--sec:#8FD47A;--mint:#1A3228;
+--pri:#4CC59B;--pri-soft:#1D3A2F;--on-pri:#0F1915;--on-pri-mute:#1D5A45;--sec:#8FD47A;--mint:#1A3228;
 --cream:#3A3322;--butter:#8A7430;--hl:#6B5A1E;--hl-ink:#FFF3D6;--sky:#8DBBEA;--sky-soft:#1C2B3B;
 --bad:#F08A7E;--badbg:#3A2220;--shadow:#0A110E}
 :root[data-look=eye]{color-scheme:light;
 --bg:#F3EBD6;--soft:#EAE0C3;--card:#FAF4E4;--ink:#463A2A;--mute:#857659;--line:#DACDA8;
---pri:#3D7A5A;--pri-soft:#D7E2C3;--on-pri:#FAF4E4;--sec:#7FA65A;--mint:#E4E6CB;
+--pri:#3D7A5A;--pri-soft:#D7E2C3;--on-pri:#FAF4E4;--on-pri-mute:#D3E6C4;--sec:#7FA65A;--mint:#E4E6CB;
 --cream:#F4E3B2;--butter:#C9A748;--hl:#EED68A;--hl-ink:#463A2A;--sky:#5C7A86;--sky-soft:#E4E1CC;
 --bad:#B5503F;--badbg:#F2D8C8;--shadow:#DACDA8}
 :root{--zh:"KaiTi","Kaiti SC","STKaiti","楷体","LXGW WenKai","Noto Serif SC",serif;--ui:"Nunito","Segoe UI",system-ui,sans-serif;--display:"Baloo 2","Nunito",system-ui,sans-serif;--r:22px}
@@ -152,6 +152,7 @@ ruby rt{font-family:var(--ui);font-size:11px;color:var(--pri);font-weight:700}
 .gchip .n{width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--pri);display:grid;place-items:center;font-size:14px;font-family:var(--display)}
 .gchip .han{font-size:19px}
 .gchip.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri);box-shadow:0 3px 0 var(--pri-soft)}
+:is(.gchip.on,.tab.on,.btn,.side .si.on,.spd.on,.easy,.dnd .wchip.picked) :is(.note,small,.mute){color:var(--on-pri-mute)!important}
 .gchip.on .n{background:var(--on-pri);color:var(--pri)}
 .gp summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .gp summary::-webkit-details-marker{display:none}
@@ -868,7 +869,8 @@ const vSrc=()=>{const s=VS.src;if(s=="claude"&&tts)return "claude";if(s=="google
 function vPanel(){const p=document.getElementById("vpanel");if(!p)return;const cv=curVoice(),src=vSrc(),sel=VS.src;
  const auto=`<option value="auto" ${sel=="auto"?"selected":""}>Tự động (đang dùng: ${src=="claude"?"Claude":src=="device"?"giọng trên máy":"Google 普通话"})</option>`;
  p.innerHTML=`<h3>Giọng đọc</h3><label for="vsrc">Nguồn giọng</label><select id="vsrc">${auto}${tts?`<option value="claude" ${sel=="claude"?"selected":""}>Giọng Claude (chuẩn, tự nhiên)</option>`:""}<option value="google" ${sel=="google"?"selected":""}>Giọng Google 普通话 (cần mạng)</option><option value="device" ${sel=="device"?"selected":""}>Giọng có sẵn trên máy</option></select>`+
- (sel=="device"?(voices.length?`<label for="vsel">Giọng tiếng Trung trên máy</label><select id="vsel">${voices.map(v=>`<option value="${esc(v.name)}" ${v===cv?"selected":""}>${esc(v.name)}${isCN(v)?"":" · "+esc(v.lang)}</option>`).join("")}</select><p class="note">Giọng đại lục (zh-CN) xếp đầu. Lựa chọn được nhớ cho mọi bài, tải lại trang không cần chọn lại.</p>`:`${allV.length?`<label for="vsel">Chọn giọng</label><select id="vsel"><option value="">— giọng mặc định —</option>${allV.map(v=>`<option value="${esc(v.name)}" ${v.name==VS.name?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select>`:""}<p class="note">Máy chưa có giọng tiếng Phổ thông nên trang sẽ dùng giọng Google 普通话 qua mạng.</p>`):src=="claude"?`<p class="note">Giọng Claude đọc tiếng Phổ thông chuẩn, không phụ thuộc máy bạn.</p>`:src=="google"?`<p class="note">Giọng Phổ thông của Google, đọc qua mạng, không cần cài gì thêm.</p>`:`<p class="note">Đang dùng giọng ${esc(cv?cv.name:"mặc định")} trên máy.</p>`)+
+ (src=="claude"&&sel!="device"?`<p class="note">Giọng Claude đọc tiếng Phổ thông chuẩn, không phụ thuộc máy bạn.</p>`:"")+
+ (allV.length?`<label for="vsel">Giọng trên máy${sel=="device"?"":" (chọn một giọng để dùng)"}</label><select id="vsel">${sel=="device"?"":`<option value="">— ${src=="google"?"đang dùng Google 普通话":src=="claude"?"đang dùng giọng Claude":"tự chọn giọng đại lục"} —</option>`}${voices.length?`<optgroup label="Tiếng Trung">${voices.map(v=>`<option value="${esc(v.name)}" ${sel=="device"&&v===cv?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</optgroup>`:""}${allV.filter(v=>!voices.includes(v)).length?`<optgroup label="Giọng khác">${allV.filter(v=>!voices.includes(v)).map(v=>`<option value="${esc(v.name)}" ${sel=="device"&&v.name==VS.name?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</optgroup>`:""}</select><p class="note">Giọng bạn chọn được nhớ cho mọi bài, tải lại trang không cần chọn lại.</p>`:`<p class="note">${src=="google"?"Đang dùng giọng Google 普通话 qua mạng. ":""}Trình duyệt chưa báo giọng nào trên máy.</p>`)+
  `<label>Tốc độ</label>${speeds()}<div style="margin-top:12px"><button class="btn" data-say="${esc(META.sample)}">Nghe thử</button></div>`}
 // ---- player (pause / resume / stop for every engine)
 const PL={src:null,text:"",q:[],i:0,paused:0,on:0,gen:0};
@@ -882,17 +884,17 @@ function plShow(){const b=$("#player");if(!b)return;b.classList.toggle("show",!!
  const pb=$("#plpp");pb.textContent=PL.paused?"▶ Nghe tiếp":"⏸ Dừng";pb.setAttribute("aria-label",PL.paused?"Nghe tiếp":"Tạm dừng")}
 function gPlay(gen){if(gen!=PL.gen)return;const q=PL.q[PL.i];if(q==null)return plEnd();const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q="+encodeURIComponent(q));gAud=a;a.playbackRate=S.speed;a.onended=()=>{PL.i++;gPlay(gen)};a.onerror=()=>{plStop();toast("Không tải được giọng Google, kiểm tra kết nối mạng nhé")};a.play().catch(()=>{})}
 function dPlay(gen){if(gen!=PL.gen)return;const q=PL.q[PL.i];if(q==null)return plEnd();
- try{const u=new SpeechSynthesisUtterance(q),v=curVoice();u.lang=v?v.lang:"zh-CN";if(v)u.voice=v;u.rate=S.speed;u.onend=()=>{if(gen!=PL.gen||PL.paused)return;PL.i++;dPlay(gen)};u.onerror=e=>{if(gen!=PL.gen||PL.paused)return;if(e.error=="interrupted"||e.error=="canceled")return;PL.i++;dPlay(gen)};speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){plStop();toast("Trình duyệt không hỗ trợ phát âm")}}
+ try{const u=new SpeechSynthesisUtterance(q.slice(PL.off||0)),v=curVoice();u.lang=v?v.lang:"zh-CN";if(v)u.voice=v;u.rate=S.speed;const base=PL.off||0;PL.off=0;u.onboundary=e=>{if(gen==PL.gen)PL.ci=base+(e.charIndex||0)};PL.ci=base;u.onstart=()=>{if(gen==PL.gen)PL.ci=base};u.onend=()=>{if(gen!=PL.gen)return;PL.i++;PL.ci=0;if(PL.paused){PL.native=0;return}dPlay(gen)};u.onerror=e=>{if(gen!=PL.gen||PL.paused)return;if(e.error=="interrupted"||e.error=="canceled")return;PL.i++;dPlay(gen)};speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){plStop();toast("Trình duyệt không hỗ trợ phát âm")}}
 function start(src,gen){PL.src=src;if(src=="google")return gPlay(gen);if(src=="device")return dPlay(gen);
  tts.speak(PL.text,{language:"zh-CN",rate:Math.min(1.5,Math.max(.7,S.speed))}).then(()=>{if(gen==PL.gen&&PL.src=="claude")plEnd()}).catch(e=>{if(gen!=PL.gen)return;const c=e&&e.code;if(c=="not_granted"){tts=null;vPanel();PL.q=chunks(PL.text,150);PL.i=0;start(vSrc(),gen)}else if(c=="rate_limited"){plEnd();toast("Đọc hơi nhiều, đợi chút rồi thử lại")}else if(c=="viewer_stopped"||c=="interrupted")plEnd();else{PL.q=chunks(PL.text,150);PL.i=0;start(cnVoices().length?"device":"google",gen)}})}
 function speak(t,btn){hardStop();document.querySelectorAll(".spk.playing").forEach(x=>x.classList.remove("playing"));if(btn&&btn.classList.contains("spk"))btn.classList.add("playing");
- const gen=PL.gen;Object.assign(PL,{text:String(t),q:chunks(t,150),i:0,paused:0,on:1});plShow();
+ const gen=PL.gen;Object.assign(PL,{text:String(t),q:chunks(t,150),i:0,paused:0,on:1,ci:0,off:0,native:0});plShow();
  const src=vSrc();if(src=="device"&&!voices.length){ // voices may still be loading: wait a moment, then fall back to Google
   let n=0;const w=setInterval(()=>{loadVoices();if(gen!=PL.gen)return clearInterval(w);if(voices.length||++n>12){clearInterval(w);start(voices.length?"device":"google",gen)}},150);return}
  start(src,gen)}
 function plToggle(){if(!PL.on)return;if(!PL.paused){PL.paused=1;
-  if(PL.src=="google"&&gAud)gAud.pause();else if(PL.src=="claude"&&tts){try{tts.pause()}catch(e){}}else{PL.gen++;try{speechSynthesis.cancel()}catch(e){}}}
- else{PL.paused=0;if(PL.src=="google"&&gAud)gAud.play().catch(()=>{});else if(PL.src=="claude"&&tts){try{tts.resume()}catch(e){}}else{const gen=PL.gen;dPlay(gen)}}
+  if(PL.src=="google"&&gAud)gAud.pause();else if(PL.src=="claude"&&tts){try{tts.pause()}catch(e){}}else{PL.native=0;try{speechSynthesis.pause()}catch(e){}const g=PL.gen;setTimeout(()=>{if(g!=PL.gen||!PL.paused)return;if(speechSynthesis.paused)PL.native=1;else{PL.gen++;try{speechSynthesis.cancel()}catch(e){}}},250)}}
+ else{PL.paused=0;if(PL.src=="google"&&gAud)gAud.play().catch(()=>{});else if(PL.src=="claude"&&tts){try{tts.resume()}catch(e){}}else if(PL.native&&speechSynthesis.paused){try{speechSynthesis.resume()}catch(e){}const g=PL.gen,ci=PL.ci;setTimeout(()=>{if(g!=PL.gen||PL.paused)return;if(speechSynthesis.paused||!speechSynthesis.speaking){PL.gen++;try{speechSynthesis.cancel()}catch(e){}PL.off=ci;dPlay(PL.gen)}},700)}else{PL.gen++;try{speechSynthesis.cancel()}catch(e){}PL.off=PL.ci||0;dPlay(PL.gen)}}
  plShow()}
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 const spkBtn=(t,l="Nghe")=>`<button class="spk" data-say="${esc(t)}" aria-label="${l}">${SPK}</button>`;
@@ -1464,7 +1466,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
  if(t.id=="vsrc"){VS.src=t.value;vSave();plStop();vPanel()}
- if(t.id=="vsel"){VS.name=t.value;vSave();vPanel()}
+ if(t.id=="vsel"){VS.name=t.value;VS.src=t.value?"device":"auto";vSave();plStop();vPanel()}
  if(d.vqset){VQ[d.vqset]=t.value;VQ.qs=null;rerender()}
  if(d.lsel!=null&&t.value!=BK){try{localStorage.setItem("hsk.book",t.value)}catch(_){}location.hash="book";location.reload()}
  if(t.id=="only"){only=t.checked;ci=0;flip=false;rerender()}
