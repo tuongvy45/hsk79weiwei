@@ -1092,12 +1092,20 @@ const pickJSON=t=>{const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw
 function aiNote(t){const n=document.querySelector("#aibox .aiout .note");if(n)n.textContent="🤖 "+t}
 async function aiFetch(url,opt,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,{...opt,signal:ac.signal})}catch(e){throw {code:e&&e.name=="AbortError"?"timeout":"net"}}finally{clearTimeout(tm)}}
 async function aiErr(r){let m="";try{m=(await r.json()).error?.message||""}catch(e){}return m}
+const GM=[["gemini-flash-latest",{thinkingConfig:{thinkingLevel:"low"}}],["gemini-flash-latest",{}],["gemini-flash-lite-latest",{thinkingConfig:{thinkingLevel:"minimal"}}],["gemini-flash-lite-latest",{}],["gemini-2.5-flash",{thinkingConfig:{thinkingBudget:0}}],["gemini-2.5-flash-lite",{}]];
+async function aiDiag(){const c=aiCfg(),out=$("#aidiag");if(!c.k||!out)return;out.innerHTML="<p class='note'>Đang thử từng model, mỗi model tối đa 45 giây…</p>";const rows=[];let best=null;
+ for(let i=0;i<GM.length;i++){const [m,extra]=GM[i],t0=Date.now();let res;
+  try{const r=await aiFetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.k},body:JSON.stringify({contents:[{role:"user",parts:[{text:'Trả về đúng JSON {"ok":true}'}]}],generationConfig:{responseMimeType:"application/json",...extra}})},45000);
+   const sec=((Date.now()-t0)/1000).toFixed(1);res=r.ok?"✓ "+sec+" giây":"✗ HTTP "+r.status+" "+(await aiErr(r)).slice(0,80);if(r.ok&&(best==null||+sec<best[1]))best=[i,+sec]}
+  catch(e){res=e.code=="timeout"?"✗ quá 45 giây":"✗ lỗi mạng"}
+  rows.push(`<li><b>${esc(m)}</b> ${extra.thinkingConfig?"(ít suy nghĩ)":""}: ${esc(res)}</li>`);out.innerHTML=`<ul class="note" style="padding-left:1.2em">${rows.join("")}</ul>`}
+ if(best){try{localStorage.setItem("hsk.aim",best[0]);localStorage.setItem("hsk.aimf",best[0])}catch(e){}out.innerHTML+=`<p class="note">Đã chọn model nhanh nhất: <b>${esc(GM[best[0]][0])}</b>. Từ giờ trang chấm bằng model này.</p>`}}
 const KEYAI={async json(prompt){const c=aiCfg();if(!c.k)throw {code:"nokey"};const t0=Date.now(),tick=setInterval(()=>aiNote(`Bé cỏ đang chấm bài… ${Math.round((Date.now()-t0)/1000)} giây`),1000);
  try{
  if(c.p=="claude"){const r=await aiFetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":c.k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,messages:[{role:"user",content:prompt}]})},90000);
   if(r.status==429)throw {code:"rate_limited"};if(r.status==401||r.status==403)throw {code:"badkey",msg:await aiErr(r)};if(!r.ok)throw {code:"bad",msg:"HTTP "+r.status+" "+await aiErr(r)};
   const j=await r.json();const txt=(j.content||[]).map(x=>x.text||"").join("");try{return pickJSON(txt)}catch(e){throw {code:"bad",msg:"Không đọc được kết quả: "+txt.slice(0,120)}}}
- const ALL=[["gemini-flash-latest",{thinkingConfig:{thinkingLevel:"low"}}],["gemini-flash-latest",{}],["gemini-flash-lite-latest",{thinkingConfig:{thinkingLevel:"minimal"}}],["gemini-flash-lite-latest",{}],["gemini-2.5-flash",{thinkingConfig:{thinkingBudget:0}}],["gemini-2.5-flash-lite",{}]],errs=[];
+ const ALL=GM,errs=[];
  let tries=c.fast?[...ALL.slice(2),...ALL.slice(0,2)]:ALL.slice();const ok=localStorage.getItem("hsk.aim"+(c.fast?"f":""));if(ok!=null&&ALL[+ok]){const w=ALL[+ok];tries=[w,...tries.filter(x=>x!==w)]}
  for(const [m,extra] of tries){let r;const idx=ALL.findIndex(x=>x[0]==m&&JSON.stringify(x[1])==JSON.stringify(extra));
   try{r=await aiFetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.k},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:.2,...extra}})},45000)}
@@ -1118,7 +1126,7 @@ function aiSetupHTML(){const c=aiCfg();return `<details class="card aiset" ${c.k
  <label class="lsel" style="margin-top:8px">Chế độ: <select class="dsel" id="aif"><option value="0" ${c.fast?"":"selected"}>Kỹ (Gemini Flash, chậm hơn)</option><option value="1" ${c.fast?"selected":""}>Nhanh (Gemini Flash-Lite)</option></select></label>
  <input id="aik" type="password" placeholder="Dán API key…" value="${esc(c.k||"")}" autocomplete="off" style="width:100%;margin-top:8px">
  <p class="note">Lấy key: Gemini tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> · Claude tại <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></p>
- <div class="row" style="gap:10px"><button class="btn" data-aisave="1">Lưu</button>${c.k?`<button class="ghost" data-aisave="0">Xoá key</button>`:""}</div></details>`}
+ <div class="row" style="gap:10px"><button class="btn" data-aisave="1">Lưu</button>${c.k?`<button class="ghost" data-aisave="0">Xoá key</button>${c.p!="claude"?`<button class="ghost" data-aidiag="1">⏱ Kiểm tra tốc độ</button>`:""}`:""}</div><div id="aidiag"></div></details>`}
 function aiBox(k){const r=(S.trAI||{})[k];if(trBusy[k])return `<div class="aiout"><p class="note">🤖 Bé cỏ đang chấm bài…</p></div>`;
  if(!r)return"";if(r.err)return `<div class="aiout bad">${esc(r.err)}</div>`;
  const zh=trDir=="a"?"han":"",errs=Array.isArray(r.errors)?r.errors:[],sc=+r.score||0;
@@ -1333,6 +1341,7 @@ document.addEventListener("click",e=>{
  if(d.tri!=null){trI=+d.tri;rerender();return}
  if(d.trshow){trShow[d.trshow]=!trShow[d.trshow];rerender();return}
  if(d.aichk){aiGrade(d.aichk);return}
+ if(d.aidiag){aiDiag();return}
  if(d.aisave!=null){if(d.aisave=="1"){const k=($("#aik").value||"").trim();if(!k){toast("Bạn dán API key vào ô trước nhé");return}aiSetCfg({p:$("#aip").value,k,fast:$("#aif").value=="1"});toast("Đã lưu, giờ bạn bấm “AI chấm bài” được rồi")}else{aiSetCfg({});toast("Đã xoá key")}rerender();return}
  if(d.gsel){gsel=d.gsel;rerender();const gb=document.getElementById("gbody");if(gb&&gb.getBoundingClientRect().top>innerHeight*.6)gb.scrollIntoView({block:"start",behavior:"smooth"});return}
  if(d.rm){rm=d.rm;rerender();return}
