@@ -105,7 +105,7 @@ nav.tabs{position:sticky;top:0;z-index:9;background:var(--bg);padding-block:10px
 .fc-wrap{perspective:1400px}
 .fc{display:grid;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
 .fc.flip{transform:rotateY(180deg)}
-.face{grid-area:1/1;position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:3px solid var(--pri);border-radius:28px;box-shadow:0 7px 0 var(--pri-soft);min-height:360px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.face{grid-area:1/1;position:relative;height:clamp(420px,60vh,540px);overflow-y:auto;scrollbar-width:thin;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:3px solid var(--pri);border-radius:28px;box-shadow:0 7px 0 var(--pri-soft);min-height:360px;padding:26px;display:flex;flex-direction:column;gap:10px}
 .front{align-items:center;justify-content:center;text-align:center}
 .front .h{font-family:var(--zh);font-weight:700;font-size:clamp(48px,13vw,96px);line-height:1.2}
 .front .p{font-size:24px;font-weight:800;color:var(--pri)}
@@ -257,7 +257,7 @@ textarea.vin{font-family:var(--ui);font-size:17px}
 .ans{background:var(--mint);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:20px;line-height:1.7}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;font-weight:700}
 .toast.show{opacity:1}
-@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.face{min-height:400px;padding:22px}.para{padding:16px}.para .zh{font-size:21px}table{font-size:15px}.hide-s{display:none}.rv-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.face{height:clamp(440px,64vh,560px);padding:22px}.para{padding:16px}.para .zh{font-size:21px}table{font-size:15px}.hide-s{display:none}.rv-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bookg{display:flex;flex-direction:column;gap:8px}.bgh{display:flex;gap:12px;align-items:center;margin-bottom:4px}.bgh small{display:block;opacity:.75}
 .lessb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
@@ -290,6 +290,9 @@ nav.tabs{background:transparent!important;backdrop-filter:blur(6px)}
 .side .sl{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px}.side .sl button{padding:4px 11px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13px;cursor:pointer}.side .sl button.cur{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .side .si[aria-pressed=true]{background:var(--pri-soft)}
 .side .sfoot{margin-top:auto;padding:10px 6px 0;font-size:13px;color:var(--mute)}
+
+:root[data-fs=s] #view{zoom:.9}:root[data-fs=l] #view{zoom:1.15}
+.fsz{grid-template-columns:repeat(3,1fr)!important}.fsz button b{font-family:var(--zh)}
 </style>
 </head>
 <body>
@@ -308,7 +311,8 @@ nav.tabs{background:transparent!important;backdrop-filter:blur(6px)}
     <button data-look="dark"><i style="background:#0F1915"></i>Tối</button>
     <button data-look="system"><i style="background:linear-gradient(90deg,#fff 50%,#0F1915 50%)"></i>Theo hệ thống</button>
     <button data-look="eye"><i style="background:#F3EBD6"></i>Bảo vệ mắt</button></div>
-    <p class="note" style="margin:10px 0 0">Bảo vệ mắt: nền vàng giấy, chữ nâu dịu, giảm ánh xanh khi học lâu.</p></div>
+    <p class="note" style="margin:10px 0 0">Bảo vệ mắt: nền vàng giấy, chữ nâu dịu, giảm ánh xanh khi học lâu.</p>
+    <h3 style="margin-top:14px">Cỡ chữ</h3><div class="looks fsz"><button data-fs="s"><b style="font-size:14px">A</b> Nhỏ</button><button data-fs="m"><b style="font-size:18px">A</b> Vừa</button><button data-fs="l"><b style="font-size:22px">A</b> To</button></div></div>
   </div>
  </header>
  <nav class="tabs" aria-label="Điều hướng"><div class="row" id="tabs"></div></nav>
@@ -1242,7 +1246,8 @@ function applyLook(){const L=S.look||"light";let v=L;if(L=="system"){const th=do
  document.documentElement.setAttribute("data-look",v);document.querySelectorAll("button[data-look]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.look==L))}
 try{mq.addEventListener("change",applyLook)}catch(e){}
 const themeObs=new MutationObserver(()=>{if(S.look=="system")applyLook()});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-applyLook();applyHide();vPanel();
+function applyFs(){let f="m";try{f=localStorage.getItem("hsk.fs")||"m"}catch(e){}document.documentElement.dataset.fs=f;document.querySelectorAll("[data-fs]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fs==f))}
+applyFs();applyLook();applyHide();vPanel();
 $("#books").innerHTML=BKS.map(b=>`<button role="tab" aria-selected="${b[0]==BK}" class="${b[0]==BK?"on":""}" data-book="${b[0]}"><span class="bi">${b[1]}</span><span><b>${b[2]}</b><small>${b[3]}</small></span></button>`).join("");
 $("#books").addEventListener("click",e=>{const b=e.target.closest("[data-book]");if(!b||b.dataset.book==BK)return;try{localStorage.setItem("hsk.book",b.dataset.book)}catch(e){}location.hash="home";location.reload()});
 $("#foot").textContent="Tiến độ học được lưu trên trình duyệt này.";
@@ -1381,6 +1386,7 @@ document.addEventListener("click",e=>{
  if(t.id=="tvi"){S.hvi=!S.hvi;save();applyHide();document.querySelectorAll(".peek").forEach(x=>x.classList.remove("peek"));return}
  if(t.id=="lbtn"){$("#vpanel").classList.remove("show");const p=$("#lpanel");p.classList.toggle("show");t.setAttribute("aria-expanded",p.classList.contains("show"));return}
  if(d.look){S.look=d.look;save();applyLook();return}
+ if(d.fs){try{localStorage.setItem("hsk.fs",d.fs)}catch(_){}applyFs();return}
  if(t.id=="vbtn"){try{loadVoices()}catch(_){}$("#lpanel").classList.remove("show");const p=$("#vpanel");p.classList.toggle("show");t.setAttribute("aria-expanded",p.classList.contains("show"));return}
  if(t.id=="prev"||t.id=="next"){const n=deck().length;ci=(ci+(t.id=="next"?1:-1)+n)%n;flip=false;rerender();return}
  if(t.id=="flipb"){flip=!flip;$("#fc").classList.toggle("flip",flip);return}
