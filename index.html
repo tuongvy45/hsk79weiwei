@@ -1109,9 +1109,9 @@ VIEWS.exercises=()=>{if(!SEC[exSel])exSel=EXL[0].k;const x=SEC[exSel],idx=EXL.in
  <div class="card" style="margin-top:6px"><h2>${esc(x.title)}</h2>${secHTML(x)}</div>
  <div class="row" style="justify-content:space-between;margin-top:16px">${idx>0?`<button class="ghost" data-exsel="${EXL[idx-1].k}">← Bài trước</button>`:"<span></span>"}${idx<EXL.length-1?`<button class="btn" data-exsel="${EXL[idx+1].k}">Bài tiếp theo →</button>`:"<span></span>"}</div>`};
 // ===== HOME
-VIEWS.home=()=>{const h=new Date().getHours(),hi=h<11?"Chào buổi sáng!":h<14?"Chào buổi trưa!":h<18?"Chào buổi chiều!":"Chào buổi tối!";
+VIEWS.home=()=>{const h=new Date().getHours(),hi=h<5?"夜深了，早点休息哦！":h<11?"早上好！":h<14?"中午好！":h<18?"下午好！":"晚上好！";
  const cy=[Object.keys(CYD.S.known).length,CYD.all().length,CYD.due().length],my=[Object.keys(MYD.S.known).length,MYD.all().length,MYD.due().length,MYD.groups().length];
- return `<div class="card hero homehero"><div class="hm">${mimg("welcome")}</div><div><span class="chip">${hi}</span><div class="big">你好！Chào mừng bạn 👋</div><p style="margin:6px 0 0;font-size:17px">Mình là bé cỏ bốn lá. Hôm nay bạn muốn học gì nào?</p>${streak()?`<p class="note" style="margin:8px 0 0">🔥 Chuỗi ${streak()} ngày học liên tiếp</p>`:""}</div></div>
+ return `<div class="card hero homehero"><div class="hm">${mimg("welcome")}</div><div><span class="chip han">${hi}</span><div class="big han">你好！欢迎回来</div><p class="han" style="margin:6px 0 0;font-size:20px">我是四叶草小精灵。今天你想学点什么呢？</p>${streak()?`<p class="note han" style="margin:8px 0 0;font-size:16px">🔥 已连续学习 ${streak()} 天</p>`:""}</div></div>
  <h2 style="margin:22px 0 10px">📚 Học theo sách</h2>
  <div class="grid g2">${BKS.map(b=>`<div class="card bookg"><div class="bgh"><span style="font-size:34px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div><div class="lpills">${b[4].map(id=>{const B=BOOKS[id];return `<button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(B.LESSON.title)}">${esc(B.META.tag)}</button>`}).join("")}</div>${b[4].includes(BK)?`<small class="note">Đang học: ${esc(META.tag)} · <span class="han">${esc(LESSON.title)}</span></small>`:""}</div>`).join("")}</div>
  <h2 style="margin:22px 0 10px">✨ Học thêm</h2>
