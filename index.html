@@ -420,6 +420,7 @@ header.top{margin-top:10px;padding:10px 16px;gap:6px}.logo{font-size:26px}.searc
     <p class="note" style="margin:10px 0 0">Bảo vệ mắt: nền vàng giấy, chữ nâu dịu, giảm ánh xanh khi học lâu.</p>
     <h3 style="margin-top:14px">Cỡ chữ</h3><div class="looks fsz"><button data-fs="s"><b style="font-size:14px">A</b> Nhỏ</button><button data-fs="m"><b style="font-size:18px">A</b> Vừa</button><button data-fs="l"><b style="font-size:22px">A</b> To</button></div>
     <h3 style="margin-top:14px">Âm thanh</h3><div class="looks sfxs"><button data-sfx="click">🔔 Âm khi bấm</button><button data-sfx="type">⌨️ Tiếng gõ phím</button><button data-sfx="vib">📳 Rung nhẹ</button><button data-sfx="all">🔇 Tắt hết</button></div>
+    <p class="note" style="margin:10px 0 6px">Kiểu tiếng phím (bấm để nghe thử):</p><div class="looks sfxs ksel"><button data-ks="0">⌨️ Lạch cạch nhẹ</button><button data-ks="1">🪵 Cộp cộp trầm</button><button data-ks="2">📠 Máy chữ</button></div>
     <p class="note" style="margin:8px 0 0">Rung chỉ có trên điện thoại Android. Tiếng gõ phím phát khi làm bài gõ chữ (nghe chép, luyện dịch, luyện viết…).</p></div>
   </div>
  </header>
@@ -2030,14 +2031,15 @@ const SFX=(()=>{let ctx=null,nb=null,st={};try{st=JSON.parse(localStorage.getIte
  function noise(d,g,fq,q,at,hp){const c=ac();if(!c)return;if(!nb){nb=c.createBuffer(1,Math.floor(c.sampleRate*.08),c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=c.currentTime+(at||0),s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=nb;f.type=hp?"highpass":"bandpass";f.frequency.value=fq;f.Q.value=q;v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.001);v.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(v);v.connect(c.destination);s.start(t,Math.random()*.05);s.stop(t+d+.01)}
  let lastC=0;
  return {on,set(k,v){st[k]=v?1:0;try{localStorage.setItem("hsk.sfx",JSON.stringify(st))}catch(e){}},
-  click(){const n=Date.now();if(n-lastC<40)return;lastC=n;if(on("click")){tone(1500,.045,.03,"sine",900);tone(3000,.02,.008,"sine")}if(on("vib")&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}},
-  key(big){if(!on("type"))return;const r=.9+Math.random()*.2;
-   noise(.014,big?.55:.45,4200*r,.8,0,1);tone(3600*r,.018,.05,"square",2600*r);tone(1900*r,.025,.04,"sine");
-   tone(big?230:340*r,.03,big?.09:.05,"triangle",big?140:220);
-   noise(.009,big?.22:.18,6500*r,.8,big?.07:.055,1)}}})();
-function applySfx(){const any=["click","type","vib"].some(k=>SFX.on(k));document.querySelectorAll("[data-sfx]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sfx=="all"?!any:SFX.on(b.dataset.sfx)))}
+  click(){const n=Date.now();if(n-lastC<40)return;lastC=n;if(on("click")){tone(1100,.04,.025,"sine",700)}if(on("vib")&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}},
+  ks(){return st.ks||0},setKs(v){st.ks=v;try{localStorage.setItem("hsk.sfx",JSON.stringify(st))}catch(e){}},
+  key(big,force){if(!force&&!on("type"))return;const r=.92+Math.random()*.16,k=st.ks||0;
+   if(k==0){noise(.022,big?.16:.12,1700*r,1.4);tone(650*r,.02,.025,"sine",520);noise(.012,.05,2300*r,1.4,big?.05:.04)}
+   else if(k==1){noise(.035,big?.2:.15,850*r,1.1);tone((big?150:190)*r,.04,big?.08:.06,"triangle",110)}
+   else{noise(.02,.13,2600*r,2);tone(2400*r,.06,.012,"sine");noise(.015,.06,1500*r,1.2,.03)}}}})();
+function applySfx(){const any=["click","type","vib"].some(k=>SFX.on(k));document.querySelectorAll("[data-sfx]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sfx=="all"?!any:SFX.on(b.dataset.sfx)));document.querySelectorAll("[data-ks]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ks==SFX.ks()))}
 applySfx();window.SFX=SFX;
-document.addEventListener("pointerdown",e=>{if(e.button>0)return;const t=e.target.closest&&e.target.closest("button,a[href],summary,select,[role=tab],[data-book2],.chip,.lpill,label");if(t&&!t.closest("[data-sfx]"))SFX.click()},true);
+document.addEventListener("pointerdown",e=>{if(e.button>0)return;const t=e.target.closest&&e.target.closest("button,a[href],summary,select,[role=tab],[data-book2],.chip,.lpill,label");if(t&&!t.closest("[data-sfx],[data-ks]"))SFX.click()},true);
 const isTypeBox=t=>t&&t.matches&&t.matches("textarea,input:not([type]),input[type=text]")&&!t.closest(".search");
 let _lk=0;
 document.addEventListener("keydown",e=>{if(!isTypeBox(e.target)||e.ctrlKey||e.metaKey||e.repeat)return;if(e.key.length==1||["Backspace","Delete","Enter","Process","Unidentified"].includes(e.key)){_lk=Date.now();SFX.key(e.key==" "||e.key=="Enter")}},true);
@@ -2194,6 +2196,7 @@ document.addEventListener("click",e=>{
  if(t.id=="lbtn"){$("#vpanel").classList.remove("show");const p=$("#lpanel");p.classList.toggle("show");p.classList.toggle("atside",!!window._fromSide&&innerWidth>=1180);if(!p.classList.contains("atside"))p.style.top="";t.setAttribute("aria-expanded",p.classList.contains("show"));return}
  if(d.look){S.look=d.look;save();applyLook();return}
  if(d.fs){try{localStorage.setItem("hsk.fs",d.fs)}catch(_){}applyFs();return}
+ if(d.ks){SFX.setKs(+d.ks);applySfx();SFX.key(false,1);setTimeout(()=>SFX.key(false,1),140);setTimeout(()=>SFX.key(true,1),300);return}
  if(d.sfx){if(d.sfx=="all"){const off=["click","type","vib"].some(k=>SFX.on(k));["click","type","vib"].forEach(k=>SFX.set(k,!off))}else SFX.set(d.sfx,!SFX.on(d.sfx));applySfx();SFX.click();return}
  if(t.id=="vbtn"){try{loadVoices()}catch(_){}$("#lpanel").classList.remove("show");const p=$("#vpanel");p.classList.toggle("show");p.classList.toggle("atside",!!window._fromSide&&innerWidth>=1180);if(!p.classList.contains("atside"))p.style.top="";t.setAttribute("aria-expanded",p.classList.contains("show"));return}
  if(t.id=="prev"||t.id=="next"){const n=deck().length;ci=(ci+(t.id=="next"?1:-1)+n)%n;flip=false;rerender();return}
