@@ -2263,7 +2263,7 @@ document.addEventListener("input",e=>{const t=e.target;
  if(t.id=="wrmyq"){WRS.my.q=t.value;wrSave()}});
 document.addEventListener("keydown",e=>{if(e.target.id!="dcin"||e.key!="Enter"||e.isComposing||e.keyCode==229||e.shiftKey)return;e.preventDefault();if(!DC.res[DC.i])dcCheck();else $("[data-dc^=next]")?.click()});
 // ===== TÀI KHOẢN: ảnh đại diện + đăng nhập + đồng bộ tiến độ (máy chủ: Google Sheets + Apps Script, xem sync/Code.gs)
-const GSURL=""; // địa chỉ Web app của Google Apps Script (máy chủ đồng bộ = Google Sheets)
+const GSURL="https://script.google.com/macros/s/AKfycbxn9CMVzwk18ZeMZ8LuF2iMIixhZhCjjJIj7sl6MrMiOtMQqxTSdDfaswXzHzTR18rCvQ/exec"; // địa chỉ Web app của Google Apps Script (máy chủ đồng bộ = Google Sheets)
 const gsu=()=>{const v=(()=>{try{return localStorage.getItem("hsk.gs")||""}catch(e){return ""}})();return /^https:\/\/script\.google\.com\//.test(v)?v:GSURL};
 const fbOn=()=>!!gsu();
 const AVS=[["crab","小螃蟹","Cua nhỏ"],["crane","千纸鹤","Hạc giấy"],["tangyuan","小汤圆","Bánh trôi"],["clover","四叶草","Cỏ bốn lá"]];
