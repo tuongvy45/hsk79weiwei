@@ -1,7 +1,7 @@
 // Service worker cho bản app (PWA): học offline được.
 // Trang chính: lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
 // Font và icon: dùng bản đã lưu, cập nhật ngầm. Giọng Google và chấm bài AI luôn cần mạng.
-const V = "hsk79-v1";
+const V = "hsk79-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon.png"];
 const ASSET_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"];
 
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   if (r.mode === "navigate" || (u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname))) {
     e.respondWith(
-      fetch(r).then(res => {
+      fetch(r.url, {cache: "no-cache"}).then(res => {
         if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put("./index.html", cp)); }
         return res;
       }).catch(() => caches.match("./index.html", {ignoreSearch: true}))
