@@ -2026,12 +2026,15 @@ const themeObs=new MutationObserver(()=>{if(S.look=="system")applyLook()});theme
 const SFX=(()=>{let ctx=null,nb=null,st={};try{st=JSON.parse(localStorage.getItem("hsk.sfx")||"{}")||{}}catch(e){}
  const on=k=>st[k]!==0;
  const ac=()=>{try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state=="suspended")ctx.resume();return ctx}catch(e){return null}};
- function tone(f,d,g,type,f2){const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+d+.02)}
- function noise(d,g,fq,q){const c=ac();if(!c)return;if(!nb){nb=c.createBuffer(1,Math.floor(c.sampleRate*.08),c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)}const t=c.currentTime,s=c.createBufferSource(),bp=c.createBiquadFilter(),v=c.createGain();s.buffer=nb;bp.type="bandpass";bp.frequency.value=fq;bp.Q.value=q;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(bp);bp.connect(v);v.connect(c.destination);s.start(t);s.stop(t+d+.01)}
+ function tone(f,d,g,type,f2,at){const c=ac();if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.002);v.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+ function noise(d,g,fq,q,at,hp){const c=ac();if(!c)return;if(!nb){nb=c.createBuffer(1,Math.floor(c.sampleRate*.08),c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=c.currentTime+(at||0),s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=nb;f.type=hp?"highpass":"bandpass";f.frequency.value=fq;f.Q.value=q;v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.001);v.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(v);v.connect(c.destination);s.start(t,Math.random()*.05);s.stop(t+d+.01)}
  let lastC=0;
  return {on,set(k,v){st[k]=v?1:0;try{localStorage.setItem("hsk.sfx",JSON.stringify(st))}catch(e){}},
   click(){const n=Date.now();if(n-lastC<40)return;lastC=n;if(on("click")){tone(1500,.045,.03,"sine",900);tone(3000,.02,.008,"sine")}if(on("vib")&&navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}},
-  key(big){if(!on("type"))return;const r=.85+Math.random()*.3;noise(big?.045:.032,big?.30:.22,2600*r,.9);tone((big?95:150)*r,.05,big?.16:.10,"triangle",60)}}})();
+  key(big){if(!on("type"))return;const r=.9+Math.random()*.2;
+   noise(.014,big?.55:.45,4200*r,.8,0,1);tone(3600*r,.018,.05,"square",2600*r);tone(1900*r,.025,.04,"sine");
+   tone(big?230:340*r,.03,big?.09:.05,"triangle",big?140:220);
+   noise(.009,big?.22:.18,6500*r,.8,big?.07:.055,1)}}})();
 function applySfx(){const any=["click","type","vib"].some(k=>SFX.on(k));document.querySelectorAll("[data-sfx]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sfx=="all"?!any:SFX.on(b.dataset.sfx)))}
 applySfx();window.SFX=SFX;
 document.addEventListener("pointerdown",e=>{if(e.button>0)return;const t=e.target.closest&&e.target.closest("button,a[href],summary,select,[role=tab],[data-book2],.chip,.lpill,label");if(t&&!t.closest("[data-sfx]"))SFX.click()},true);
