@@ -366,6 +366,29 @@ header.top{margin-top:10px;padding:10px 16px;gap:6px}.logo{font-size:26px}.searc
 .allprog summary{cursor:pointer;color:var(--pri);font-weight:800;margin-top:8px}
 @media(max-width:900px){.htabs{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.hero2{grid-template-columns:auto 1fr!important;text-align:left}.hero2 .hm .mimg{height:80px}.hero2 .big{font-size:22px}.htab{padding:8px 10px}.htab .ti{font-size:22px}.htab b{font-size:15px}}
+/* home v3: big illustrated cards with washi tape */
+.htabs{gap:18px!important;margin:20px 0 22px}
+.htab{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;min-height:200px;padding:30px 18px 18px!important;border-radius:22px!important;overflow:visible}
+.htab .wt{position:absolute;top:-10px;right:26px;width:64px;height:22px;transform:rotate(4deg);background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--tc) 55%,#fff) 0 6px,color-mix(in srgb,var(--tc) 35%,#fff) 6px 12px);opacity:.85;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.htab.t-skill .wt,.htab.t-rev .wt{left:22px;right:auto;transform:rotate(-5deg)}
+.hbadge{background:var(--card);border:2px solid color-mix(in srgb,var(--tc) 30%,var(--line));color:var(--tc);font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 12px}
+.htab b{font-size:24px!important;line-height:1.15;margin-top:2px}
+.htab small{font-size:14px!important;max-width:56%;line-height:1.35}
+.hill{position:absolute;right:6px;bottom:6px;width:42%;max-width:130px;pointer-events:none}.hill svg{width:100%;height:auto;display:block}
+.htab.on{transform:translateY(-3px);box-shadow:0 6px 0 var(--tc)!important}
+.hpanel{margin-top:0;padding:18px 20px!important}
+.hsec{margin-bottom:16px}.hsec:last-child{margin-bottom:0}.hsec h3{margin:0 0 10px;font-size:17px;color:var(--tc)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:12px}
+.btile{--bc:var(--tc);font:inherit;text-align:left;cursor:pointer;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 var(--line);transition:transform .12s}
+.btile:hover{transform:translateY(-2px);border-color:var(--bc)}
+.btile .ti{font-size:34px;line-height:1}.btile .tt{flex:1;min-width:0}.btile b{display:block;font-size:18px}.btile small{display:block;color:var(--mute);font-weight:700;font-size:13px;margin-top:2px}
+.btile .go{font-size:22px;font-weight:900;color:var(--bc);opacity:.7}
+.btile.on{border-color:var(--bc);background:color-mix(in srgb,var(--bc) 10%,var(--card));box-shadow:0 4px 0 var(--bc)}
+.btile.on .go{opacity:1}
+.hbox{margin-bottom:4px}
+.shdet summary{cursor:pointer;font-weight:800;color:var(--mute);padding:6px 2px}.shdet[open] summary{margin-bottom:8px}
+@media(max-width:900px){.htab{min-height:190px}}
+@media(max-width:700px){.htabs{gap:14px!important;margin:16px 0 18px}.htab{min-height:176px;padding:26px 12px 12px!important}.htab b{font-size:19px!important}.htab small{font-size:12.5px!important;max-width:100%}.hill{width:56%;opacity:.95}.htab small{display:none}.hbadge{font-size:11px;padding:2px 9px}.bgrid{grid-template-columns:1fr}}
 </style>
 <meta name="theme-color" content="#21836A">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1774,29 +1797,38 @@ VIEWS.exercises=()=>{if(!EXL.length)return `<div class="card empty">Bài này ch
  <div class="gchips">${EXL.map((y,i)=>`<button class="gchip ${y.k==exSel?"on":""}" data-exsel="${y.k}"><span class="n">${i+1}</span><span class="han">${esc(y.title.replace(/^[（(]?[一二三四五六七八九十]+[）)、]\s*/,"").replace(/^语法练习[（(]一[）)]/,"语法练习 · "))}</span>${badge(y)?` <small class="note">${badge(y)}</small>`:""}</button>`).join("")}</div>
  <div class="card" style="margin-top:6px"><h2>${esc(x.title)}</h2>${x.pre?`<div class="ex han" style="white-space:pre-line;margin-bottom:12px">${esc(x.pre)}</div>`:""}${secHTML(x)}</div>
  <div class="row" style="justify-content:space-between;margin-top:16px">${idx>0?`<button class="ghost" data-exsel="${EXL[idx-1].k}">← Bài trước</button>`:"<span></span>"}${idx<EXL.length-1?`<button class="btn" data-exsel="${EXL[idx+1].k}">Bài tiếp theo →</button>`:"<span></span>"}</div>`};
+// ===== HOME illustrations (hand-drawn SVG)
+const HILL={
+book:`<svg viewBox="0 0 120 100"><circle cx="70" cy="56" r="40" fill="#cfe0f7"/><rect x="22" y="66" width="78" height="14" rx="3" fill="#e8835f"/><rect x="22" y="66" width="78" height="4" fill="#c9664a"/><rect x="28" y="52" width="70" height="14" rx="3" fill="#2f6fc9"/><rect x="28" y="56" width="70" height="2" fill="#fff" opacity=".6"/><rect x="18" y="38" width="74" height="14" rx="3" fill="#7cc264"/><rect x="80" y="38" width="5" height="14" fill="#fff3d6"/><path d="M38 36 L60 18 L82 36 Z" fill="#fff" stroke="#2f6fc9" stroke-width="3" stroke-linejoin="round"/><path d="M60 18 V34" stroke="#2f6fc9" stroke-width="2"/><text x="44" y="32" font-size="9" font-weight="700" fill="#2f6fc9">中</text><text x="64" y="32" font-size="9" font-weight="700" fill="#2f6fc9">文</text><path d="M100 16 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#f4c542"/></svg>`,
+skill:`<svg viewBox="0 0 120 100"><circle cx="66" cy="56" r="40" fill="#f8d9c2"/><rect x="40" y="30" width="52" height="62" rx="5" fill="#fff" stroke="#d9702b" stroke-width="2.5"/><path d="M48 46h36M48 56h36M48 66h24" stroke="#f0b48a" stroke-width="4" stroke-linecap="round"/><path d="M48 76h14" stroke="#d9702b" stroke-width="4" stroke-linecap="round"/><rect x="82" y="40" width="9" height="46" rx="2" transform="rotate(28 86 63)" fill="#f4c542"/><path d="M93 84 l-6 10 -2-9z" fill="#5a3b22" transform="rotate(0)"/><path d="M14 46 a18 18 0 0 1 36 0" fill="none" stroke="#5a3b22" stroke-width="4"/><rect x="10" y="44" width="10" height="18" rx="4" fill="#d9702b"/><rect x="44" y="44" width="10" height="18" rx="4" fill="#d9702b"/><path d="M104 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#f4c542"/></svg>`,
+more:`<svg viewBox="0 0 120 100"><circle cx="66" cy="56" r="40" fill="#cdebd9"/><rect x="34" y="34" width="44" height="56" rx="5" fill="#fbe2a0" transform="rotate(-10 56 62)"/><rect x="46" y="30" width="46" height="58" rx="5" fill="#fff" stroke="#21836a" stroke-width="2.5"/><path d="M55 72h28M55 80h18" stroke="#a7d9bf" stroke-width="4" stroke-linecap="round"/><g transform="translate(69 52)"><circle cx="-7" cy="-7" r="8" fill="#7cc264"/><circle cx="7" cy="-7" r="8" fill="#7cc264"/><circle cx="-7" cy="7" r="8" fill="#7cc264"/><circle cx="7" cy="7" r="8" fill="#7cc264"/><circle r="4" fill="#21836a"/></g><path d="M69 60 q4 10 -2 16" stroke="#21836a" stroke-width="2.5" fill="none"/><path d="M20 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#f4c542"/></svg>`,
+rev:`<svg viewBox="0 0 120 100"><circle cx="66" cy="56" r="40" fill="#ead3e8"/><rect x="30" y="36" width="40" height="52" rx="6" fill="#f0b48a" transform="rotate(-14 50 62)"/><rect x="48" y="30" width="44" height="56" rx="6" fill="#fff" stroke="#a24f9a" stroke-width="2.5"/><text x="58" y="62" font-size="20" font-weight="700" fill="#a24f9a">复</text><path d="M60 74h22" stroke="#d9b3d5" stroke-width="4" stroke-linecap="round"/><path d="M96 46 a16 16 0 1 1 -6 -12" fill="none" stroke="#a24f9a" stroke-width="4" stroke-linecap="round"/><path d="M92 26 l-1 10 9 -2z" fill="#a24f9a"/><path d="M22 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#f4c542"/></svg>`};
 // ===== HOME
 VIEWS.home=()=>{const h=new Date().getHours(),hi=h<5?"夜深了，早点休息哦！":h<11?"早上好！":h<14?"中午好！":h<18?"下午好！":"晚上好！";
  const cy=[Object.keys(CYD.S.known).length,CYD.all().length,CYD.due().length],my=[Object.keys(MYD.S.known).length,MYD.all().length,MYD.due().length,MYD.groups().length],tp=[TPD.all().filter(x=>TPD.S.known[x.h]).length,TPD.all().length,TPD.groups().length];
  const nDue=gDue(false).length,ls=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
- const TABS=[["book","📚","Giáo trình",`${MAINB.length} cuốn`],["skill","🎯","Luyện kỹ năng","Nghe chép · Viết"],["more","🍀","Học thêm",`${XB.length+3} mục`],["rev","🔁","Ôn tập",nDue?`${nDue} mục đến hạn`:"Tổng quan"]];
+ const TABS=[["book","📚","Giáo trình",`${MAINB.length} cuốn`,"Học bài theo sách, từng bài một"],["skill","🎯","Luyện kỹ năng","2 kỹ năng","Nghe chép, luyện viết có AI chấm"],["more","🍀","Học thêm",`${XB.length+3} mục`,"Từ vựng, thành ngữ, bài đọc thêm"],["rev","🔁","Ôn tập",nDue?`${nDue} đến hạn`:"Tổng quan","Ôn từ sắp quên, xem tiến độ"]];
  let tab=ls("hsk.htab");if(!TABS.some(t=>t[0]==tab))tab=XB.some(b=>b[4].includes(BK))?"more":"book";
  const pills=b=>`<div class="lpills">${b[4].map(id=>{const B=BOOKS[id];return `<button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(B.LESSON.title)}">${esc(B.META.tag)}</button>`}).join("")}</div>${b[4].includes(BK)?`<small class="note">Đang học: ${esc(META.tag)} · <span class="han">${esc(LESSON.title)}</span></small>`:""}`;
  const tile=(href,ic,t,sub,cta)=>`<a class="card htile" href="${href}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${sub}</small></span><span class="chip">${cta}</span></a>`;
  const subtabs=(key,L,def)=>{let v=ls(key);if(!L.some(x=>x[0]==v))v=def;return [v,`<div class="hsubs">${L.map(x=>`<button class="hsub ${x[0]==v?"on":""}" data-hsub="${key}|${x[0]}">${x[1]} <span>${esc(x[2])}</span></button>`).join("")}</div>`]};
  let body="";
- if(tab=="book"){const [v,st]=subtabs("hsk.hbook",MAINB.map(b=>[b[0],b[1],b[2]]),(MAINB.find(b=>b[4].includes(BK))||MAINB[0])[0]);const b=MAINB.find(x=>x[0]==v);
-  body=`${st}<div class="hbox"><div class="bgh"><span style="font-size:28px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div>${pills(b)}</div>`}
+ const btile=(b,on,key)=>`<button class="btile ${on?"on":""}" data-hsub="${key}|${b[0]}"><span class="ti">${b[1]}</span><span class="tt"><b class="${/[\u4e00-\u9fff]/.test(b[2])?"han":""}">${esc(b[2])}</b><small>${esc(b[3])} · ${b[4].length} bài</small></span><span class="go">${on?"▾":"›"}</span></button>`;
+ const ltile=(href,ic,t,sub)=>`<a class="btile" href="${href}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${sub}</small></span><span class="go">→</span></a>`;
+ const lbox=b=>`<div class="hbox"><div class="bgh"><span style="font-size:26px">${b[1]}</span><span><b class="${/[\u4e00-\u9fff]/.test(b[2])?"han":""}">${esc(b[2])}</b><small>Chọn bài để học</small></span></div>${pills(b)}</div>`;
+ const pick=(key,L,def)=>{let v=ls(key);if(!L.some(x=>x[0]==v))v=def;return v};
+ if(tab=="book"){const v=pick("hsk.hbook",MAINB,(MAINB.find(b=>b[4].includes(BK))||MAINB[0])[0]);const b=MAINB.find(x=>x[0]==v);
+  body=`<div class="bgrid">${MAINB.map(x=>btile(x,x[0]==v,"hsk.hbook")).join("")}</div>${lbox(b)}`}
  else if(tab=="skill")body=`<div class="grid g2">${tile("#dictation","🎧","Nghe chép",`Nghe từ, câu của mọi bài rồi gõ lại${(()=>{const x=DCS.hist[0];return x?` · lần gần nhất ${x.acc}%`:""})()}`,"Luyện →")}${tile("#writing","✍️","Luyện viết",`${WR.length} đề biểu đồ và nghị luận · AI chấm${(()=>{const n=WR.filter(w=>WRS.ai[w.id]&&!WRS.ai[w.id].err).length;return n?` · đã chấm ${n}`:""})()}`,"Luyện →")}</div>`;
- else if(tab=="more"){const L=[...XB.map(b=>[b[0],b[1],b[2]]),["idioms","🐲","Thành ngữ"],["topics","🗂️","Học theo chủ đề"],["custom","🌱","Từ vựng riêng"]];
-  const [v,st]=subtabs("hsk.hmore",L,(XB.find(b=>b[4].includes(BK))||XB[0]||["idioms"])[0]);const b=XB.find(x=>x[0]==v);
-  body=st+(b?`<div class="hbox"><div class="bgh"><span style="font-size:28px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div>${pills(b)}</div>`
-   :v=="idioms"?tile("#idioms","🐲","Thành ngữ",`${cy[1]} thành ngữ · ${CY.length} chủ đề · đã thuộc ${cy[0]}${cy[2]?` · ${cy[2]} cần ôn`:""}`,"Vào học →")
-   :v=="topics"?tile("#topics","🗂️","Học theo chủ đề",`${tp[2]} chủ đề · ${tp[1]} từ · đã thuộc ${tp[0]}`,"Vào học →")
-   :`${tile("#custom","🌱","Từ vựng – Bài đọc riêng",`${my[3]} chủ đề · ${my[1]} từ · đã thuộc ${my[0]}${my[2]?` · ${my[2]} cần ôn`:""}`,"Vào học →")}<div style="margin-top:12px">${shCard()}</div>`)}
+ else if(tab=="more"){const RD=XB.filter(b=>b[0]=="dh1"||b[0]=="st1"),VB=XB.filter(b=>!RD.includes(b));
+  const v=pick("hsk.hmore",XB,(XB.find(b=>b[4].includes(BK))||[""])[0]);const b=XB.find(x=>x[0]==v);
+  const sec=(ic,t,L,extra)=>`<div class="hsec"><h3>${ic} ${t}</h3><div class="bgrid">${L}</div>${extra||""}</div>`;
+  const vb=VB.map(x=>btile(x,x[0]==v,"hsk.hmore")).join("")+ltile("#topics","🗂️","Học theo chủ đề",`${tp[2]} chủ đề · ${tp[1]} từ · đã thuộc ${tp[0]}`)+ltile("#idioms","🐲","Thành ngữ",`${cy[1]} thành ngữ · đã thuộc ${cy[0]}${cy[2]?` · ${cy[2]} cần ôn`:""}`)+ltile("#custom","🌱","Từ vựng riêng",`${my[3]} chủ đề · ${my[1]} từ · đã thuộc ${my[0]}`);
+  body=sec("🌿","Từ vựng",vb,b&&VB.includes(b)?lbox(b):"")+(RD.length?sec("📖","Đọc hiểu",RD.map(x=>btile(x,x[0]==v,"hsk.hmore")).join(""),b&&RD.includes(b)?lbox(b):""):"")+`<details class="hsec shdet"><summary>📥 Thêm sách từ Google Sheet</summary>${shCard()}</details>`}
  else body=`<div class="grid g2">${tile("#srs","🔁","Ôn tập chung",nDue?`${nDue} mục đến hạn hôm nay`:"Chưa có mục nào đến hạn","Ôn ngay →")}${tile("#dashboard","📊","Tổng quan","Tiến độ, hoạt động 7 ngày, sao lưu","Xem →")}</div>`;
  return `<div class="card hero homehero hero2"><div class="hm">${mimg("welcome")}</div><div><span class="chip han">${hi}</span><div class="big han">你好！欢迎回来</div><p class="han" style="margin:4px 0 0;font-size:18px">我是四叶草小精灵。今天你想<span class="nw">学点什么呢？</span></p>
  <div class="row" style="margin-top:8px;gap:8px">${streak()?`<span class="chip han">🔥 已连续学习 ${streak()} 天</span>`:""}<a class="chip" href="#book">▶ Học tiếp: ${esc(META.name)} · ${esc(META.tag)}</a>${nDue?`<a class="chip" href="#srs">🔁 ${nDue} mục cần ôn</a>`:""}</div></div></div>
- <div class="htabs" role="tablist">${TABS.map(t=>`<button class="htab t-${t[0]} ${t[0]==tab?"on":""}" role="tab" aria-selected="${t[0]==tab}" data-htab="${t[0]}"><span class="ti">${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join("")}</div>
+ <div class="htabs" role="tablist">${TABS.map(t=>`<button class="htab t-${t[0]} ${t[0]==tab?"on":""}" role="tab" aria-selected="${t[0]==tab}" data-htab="${t[0]}"><span class="wt"></span><span class="hbadge">${esc(t[3])}</span><b>${t[2]}</b><small>${t[4]}</small><span class="hill" aria-hidden="true">${HILL[t[0]]}</span></button>`).join("")}</div>
  <div class="card hpanel t-${tab}">${body}</div>`};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-htab],[data-hsub]");if(!t)return;try{if(t.dataset.htab)localStorage.setItem("hsk.htab",t.dataset.htab);else{const [k,v]=t.dataset.hsub.split("|");localStorage.setItem(k,v)}}catch(_){}rerender()});
 VIEWS.book=()=>{const P=progress(),dueN=due().length;
