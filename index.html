@@ -1366,7 +1366,7 @@ const SH={
  objs(rows,cols){if(!rows.length)return [];const hd=rows[0].map(SH.norm),hit=cols.filter(c=>hd.includes(c)).length,body=hit>=2?rows.slice(1):rows;
   const ix=Object.fromEntries(cols.map((c,i)=>[c,hit>=2?hd.indexOf(c):i]));
   return body.map(r=>Object.fromEntries(cols.map(c=>[c,ix[c]>=0?String(r[ix[c]]??"").trim():""]))).filter(o=>!cols.every(c=>SH.norm(o[c])==c||!o[c]))},
- VC:["sach","bai","tu","pinyin","loai","nghia","vidu","dich","trongdiem","morong"],
+ VC:["sach","bai","tu","pinyin","loai","nghia","vidu","dich","trongdiem","morong","chude"],
  EC:["sach","bai","nhom","dang","cauhoi","luachon","dapan","giaithich"],
  opts(s){return String(s||"").split(/\s*[;；]\s*/).map(x=>x.replace(/^[A-Fa-f][\.、．:：)\s]\s*/,"").trim()).filter(Boolean)},
  kind(d,o){d=SH.norm(d);if(/^(chon|tracnghiem|mc|xuanze|danxuan)/.test(d))return "mc";if(/^(dien|fill|tiankong|xuanci)/.test(d))return "fill";
@@ -1384,7 +1384,7 @@ const SH={
    let nv=0;
    nums.forEach(n=>{const L=b.L[n],id="sx"+h+"_"+SH.hash(n),EXS={},seen={};
     const VOCAB=L.v.filter(r=>!seen[r.tu]&&(seen[r.tu]=1)).map((r,i)=>{if(r.vidu)EXS[r.tu]=[r.vidu,r.dich];
-     return {id:"w"+(i+1),n:i+1,h:r.tu,p:r.pinyin,pos:r.loai,vi:r.nghia,def:r.morong.split(/\s*;\s*|\s*；\s+|\n/).map(x=>x.trim()).filter(Boolean).join("\n"),star:!!r.trongdiem&&!/^(0|khong|no|false|-)$/i.test(SH.norm(r.trongdiem))}});
+     return {id:"w"+(i+1),n:i+1,h:r.tu,p:r.pinyin,pos:r.loai,vi:r.nghia,def:r.morong.split(/\s*;\s*|\s*；\s+|\n/).map(x=>x.trim()).filter(Boolean).join("\n"),topic:r.chude||undefined,star:!!r.trongdiem&&!/^(0|khong|no|false|-)$/i.test(SH.norm(r.trongdiem))}});
     nv+=VOCAB.length;
     // exercises: one section per (nhom, kind); "doan" rows = shared passage shown above the next questions of that nhom
     const EXL=[],sec={},pre={},text=[];
