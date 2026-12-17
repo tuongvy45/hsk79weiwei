@@ -335,6 +335,37 @@ nav.tabs{background:transparent!important;backdrop-filter:blur(6px)}
 @media(max-width:370px){.tg button{font-size:11px;padding:3px 2px}.tg{gap:4px}}
 #syncbar{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:70;display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--pri);border-radius:99px;padding:6px 8px 6px 16px;box-shadow:0 6px 18px #0002;font-weight:800}
 #syncbar[hidden]{display:none}
+
+/* ---- gọn giao diện + tab trang chủ (2026-12) */
+.wrap{gap:12px}.card{padding:14px 18px;box-shadow:0 4px 0 var(--shadow)}.grid{gap:12px}
+h1{font-size:clamp(24px,3vw,30px);margin:0}h2{font-size:21px}h3{font-size:18px;margin:0 0 8px}.sub{margin:2px 0 10px}
+header.top{margin-top:10px;padding:10px 16px;gap:6px}.logo{font-size:26px}.search input{height:38px}
+.mimg{height:92px}.mascot .bubble{margin-bottom:26px;padding:6px 12px;font-size:13px}.mascot img.avimg{width:88px;height:88px}
+.hero{gap:14px}.hero .big{margin:4px 0 8px;font-size:clamp(22px,3vw,30px)}.homehero .mimg,.hm .mimg{height:120px}
+.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.hcard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:12px 14px}
+.hcard .he{font-size:24px}.hcard b{font-size:16px}.hcard small{flex-basis:100%;font-size:13px}.hcard .chip{margin-top:2px;font-size:12px}
+.face{height:clamp(360px,52vh,470px);min-height:320px}
+.lpill{padding:6px 14px}.lpills{gap:6px}
+.htabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.htab{--tc:var(--pri);font:inherit;color:var(--ink);cursor:pointer;text-align:left;border:2px solid color-mix(in srgb,var(--tc) 30%,var(--line));border-radius:18px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;box-shadow:0 4px 0 color-mix(in srgb,var(--tc) 25%,transparent);transition:transform .12s;background-color:color-mix(in srgb,var(--tc) 8%,var(--card))}
+.htab .ti{grid-row:span 2;font-size:28px}.htab b{font-size:17px;color:var(--tc)}.htab small{color:var(--mute);font-weight:700;font-size:12px}
+.htab:hover{transform:translateY(-2px)}.htab.on{border-color:var(--tc);background-color:color-mix(in srgb,var(--tc) 16%,var(--card));box-shadow:0 4px 0 var(--tc)}
+.t-book{--tc:#2f6fc9}.t-skill{--tc:#d9702b}.t-more{--tc:#21836a}.t-rev{--tc:#a24f9a}
+.htab.t-book,.hpanel.t-book{background-image:linear-gradient(color-mix(in srgb,var(--tc) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--tc) 9%,transparent) 1px,transparent 1px);background-size:16px 16px}
+.htab.t-skill,.hpanel.t-skill{background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--tc) 8%,transparent) 0 6px,transparent 6px 14px)}
+.htab.t-more,.hpanel.t-more{background-image:radial-gradient(color-mix(in srgb,var(--tc) 14%,transparent) 1.5px,transparent 1.6px);background-size:14px 14px}
+.htab.t-rev,.hpanel.t-rev{background-image:repeating-linear-gradient(0deg,color-mix(in srgb,var(--tc) 8%,transparent) 0 2px,transparent 2px 12px)}
+.hpanel{--tc:var(--pri);border-color:var(--tc);background-color:color-mix(in srgb,var(--tc) 5%,var(--card));box-shadow:0 4px 0 color-mix(in srgb,var(--tc) 30%,transparent)}
+.hsubs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hsub{font:inherit;font-weight:800;font-size:14px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px}
+.hsub.on{border-color:var(--tc);background:var(--tc);color:#fff}
+.hbox{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.htile{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:12px 14px}.htile .ti{font-size:30px}.htile .tt{flex:1}.htile b{display:block;font-size:17px}.htile small{color:var(--mute);font-weight:700;font-size:13px}
+.hero2{grid-template-columns:auto 1fr!important}.hero2 .hm .mimg{height:110px}
+.stat b{font-size:30px}.stat span{font-size:14px}.empty{padding:10px 8px!important}.empty .han{font-size:30px!important}
+.allprog summary{cursor:pointer;color:var(--pri);font-weight:800;margin-top:8px}
+@media(max-width:900px){.htabs{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero2{grid-template-columns:auto 1fr!important;text-align:left}.hero2 .hm .mimg{height:80px}.hero2 .big{font-size:22px}.htab{padding:8px 10px}.htab .ti{font-size:22px}.htab b{font-size:15px}}
 </style>
 <meta name="theme-color" content="#21836A">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1494,7 +1525,7 @@ const hl=(s,h)=>esc(s).split(esc(h)).join(`<mark>${esc(h)}</mark>`);
 const COL=Object.fromEntries(COLLOC.map(c=>[c[0],c]));
 // ---- router
 let page="home";
-function route(){const h=location.hash.slice(1);page=PAGES.some(p=>p[0]==h)?h:"home";if(BOOKP.includes(page)&&!hasP(page))page="book";render()}
+function route(){const h=location.hash.slice(1)||"account";page=PAGES.some(p=>p[0]==h)?h:"home";if(BOOKP.includes(page)&&!hasP(page))page="book";render()}
 const BOOKP=["book","vocab","grammar","reading","exercises","translate","review"];
 const hasP=p=>p=="grammar"?GRAMMAR.length+COLLOC.length>0:p=="reading"?LESSON.text.length>0:p=="translate"?TR1.length+TR2.length>0:p=="exercises"?EXL.length>0:true;
 const navSet=()=>BOOKP.includes(page)?["home",...BOOKP.filter(hasP)]:page=="idioms"?["home","idioms"]:page=="custom"?["home","custom"]:page=="topics"?["home","topics"]:page=="dictation"||page=="writing"?["home","dictation","writing"]:page=="account"?["home","account"]:["home","dashboard","srs"];
@@ -1588,9 +1619,10 @@ VIEWS.dashboard=()=>{
  <div class="card"><h3>Hoạt động 7 ngày qua</h3>${Object.keys(D7).length?`<div class="week">${days.map(x=>`<div class="${x.t?"today":""}"><span>${D7[x.k]||""}</span><i style="height:${(D7[x.k]||0)/mx*100}%"></i>${x.l}</div>`).join("")}</div><p class="note">Số lượt học (lật thẻ, chấm bài, ôn tập) mỗi ngày, cộng tất cả các bài.</p>`:`<div class="empty"><span class="han">始</span>Chưa có dữ liệu. Biểu đồ sẽ hiện khi bạn bắt đầu học.</div>`}</div>
  <div class="card"><h3>Lịch sử gần đây</h3>${LG.length?`<ul class="log">${LG.slice(0,6).map(l=>`<li><span>${esc(l.text)}${l.lid!=BK?` <small class="note">· ${esc(lname(l.lid))}</small>`:""}</span><small>${ago(l.t)}</small></li>`).join("")}</ul>`:`<div class="empty"><span class="han">空</span>Chưa có hoạt động nào.</div>`}</div>
  </div>
- <div class="card" style="margin-top:16px"><h3>Tiến độ từng bài</h3>
- ${BKS.map(b=>`<div class="lbl" style="margin-top:12px">${b[1]} <span class="han">${esc(b[2])}</span></div>${b[4].map(id=>{const p=PS.find(x=>x[0]==id)[1];return `<div class="row" style="margin:8px 0"><button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(BOOKS[id].LESSON.title)}" style="min-width:76px">${esc(BOOKS[id].META.tag)}</button><div class="bar" style="flex:1"><i style="width:${p.pct}%"></i></div><span style="width:120px;text-align:right" class="note">${p.pct}% · ${p.seen}/${p.nv} từ</span></div>`}).join("")}`).join("")}
- <p class="note">Bấm vào tên bài để mở bài đó.</p></div>
+ ${(()=>{const row=id=>{const p=PS.find(x=>x[0]==id)[1];return `<div class="row" style="margin:6px 0"><button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(BOOKS[id].LESSON.title)}" style="min-width:76px">${esc(BOOKS[id].META.tag)}</button><span class="note" style="min-width:150px">${esc(BKOF(id)[2])}</span><div class="bar" style="flex:1"><i style="width:${p.pct}%"></i></div><span style="width:120px;text-align:right" class="note">${p.pct}% · ${p.seen}/${p.nv} từ</span></div>`};
+  const rec=[BK];LG.forEach(l=>{if(l.lid&&BOOKS[l.lid]&&!rec.includes(l.lid))rec.push(l.lid)});
+  return `<div class="card" style="margin-top:12px"><h3>Tiến độ gần đây</h3>${rec.slice(0,3).map(row).join("")}
+  <details class="allprog"><summary>Xem tiến độ tất cả các bài</summary>${BKS.map(b=>`<div class="lbl" style="margin-top:10px">${b[1]} <span class="han">${esc(b[2])}</span></div>${b[4].map(row).join("")}`).join("")}</details></div>`})()}
  ${bkHTML()}`;
 };
 // ===== VOCAB
@@ -1744,17 +1776,29 @@ VIEWS.exercises=()=>{if(!EXL.length)return `<div class="card empty">Bài này ch
  <div class="row" style="justify-content:space-between;margin-top:16px">${idx>0?`<button class="ghost" data-exsel="${EXL[idx-1].k}">← Bài trước</button>`:"<span></span>"}${idx<EXL.length-1?`<button class="btn" data-exsel="${EXL[idx+1].k}">Bài tiếp theo →</button>`:"<span></span>"}</div>`};
 // ===== HOME
 VIEWS.home=()=>{const h=new Date().getHours(),hi=h<5?"夜深了，早点休息哦！":h<11?"早上好！":h<14?"中午好！":h<18?"下午好！":"晚上好！";
- const cy=[Object.keys(CYD.S.known).length,CYD.all().length,CYD.due().length],my=[Object.keys(MYD.S.known).length,MYD.all().length,MYD.due().length,MYD.groups().length];
- return `<div class="card hero homehero"><div class="hm">${mimg("welcome")}</div><div><span class="chip han">${hi}</span><div class="big han">你好！欢迎回来</div><p class="han" style="margin:6px 0 0;font-size:20px">我是四叶草小精灵。今天你想<span class="nw">学点什么呢？</span></p>${streak()?`<p class="note han" style="margin:8px 0 0;font-size:16px">🔥 已连续学习 ${streak()} 天</p>`:""}</div></div>
- ${(()=>{const n=gDue(false).length;return n?`<a class="card bookc" href="#srs" style="margin-top:16px"><span style="font-size:34px">🔁</span><span style="flex:1"><b>Hôm nay cần ôn ${n} mục</b><small>Gom từ tất cả các bài, thành ngữ và từ vựng riêng</small></span><span class="chip">Ôn ngay →</span></a>`:""})()}
- <h2 style="margin:22px 0 10px">📚 Học theo sách</h2>
- <div class="grid g2">${MAINB.map(b=>`<div class="card bookg"><div class="bgh"><span style="font-size:34px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div><div class="lpills">${b[4].map(id=>{const B=BOOKS[id];return `<button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(B.LESSON.title)}">${esc(B.META.tag)}</button>`}).join("")}</div>${b[4].includes(BK)?`<small class="note">Đang học: ${esc(META.tag)} · <span class="han">${esc(LESSON.title)}</span></small>`:""}</div>`).join("")}</div>
- <h2 style="margin:22px 0 10px">🎯 Luyện kỹ năng</h2>
- <div class="grid g2"><a class="card bookc" href="#dictation"><span style="font-size:38px">🎧</span><span style="flex:1"><b>Nghe chép</b><small>Nghe từ, câu của mọi bài rồi gõ lại${(()=>{const h=DCS.hist[0];return h?` · lần gần nhất ${h.acc}%`:""})()}</small></span><span class="chip">Luyện →</span></a>
- <a class="card bookc" href="#writing"><span style="font-size:38px">✍️</span><span style="flex:1"><b>Luyện viết</b><small>${WR.length} đề tả biểu đồ và nghị luận · AI chấm${(()=>{const n=WR.filter(w=>WRS.ai[w.id]&&!WRS.ai[w.id].err).length;return n?` · đã chấm ${n}`:""})()}</small></span><span class="chip">Luyện →</span></a></div>
- <h2 style="margin:22px 0 10px">✨ Học thêm</h2>
- <div class="grid g2">${XB.map(b=>`<div class="card bookg"><div class="bgh"><span style="font-size:34px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div><div class="lpills">${b[4].map(id=>{const B=BOOKS[id];return `<button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(B.LESSON.title)}">${esc(B.META.tag)}</button>`}).join("")}</div>${b[4].includes(BK)?`<small class="note">Đang học: ${esc(META.tag)} · <span class="han">${esc(LESSON.title)}</span></small>`:""}</div>`).join("")}<a class="card bookc" href="#idioms"><span style="font-size:38px">🐲</span><span style="flex:1"><b>Thành ngữ</b><small>${cy[1]} thành ngữ · ${CY.length} chủ đề · đã thuộc ${cy[0]}${cy[2]?` · ${cy[2]} cần ôn`:""}</small></span><span class="chip">Vào học →</span></a>
- ${shCard()}<a class="card bookc" href="#custom"><span style="font-size:38px">🌱</span><span style="flex:1"><b>Từ vựng – Bài đọc riêng</b><small>${my[3]} chủ đề · ${my[1]} từ · đã thuộc ${my[0]}${my[2]?` · ${my[2]} cần ôn`:""}</small></span><span class="chip">Vào học →</span></a><a class="card bookc" href="#topics"><span style="font-size:38px">🗂️</span><span style="flex:1"><b>Học theo chủ đề</b><small>${TPD.groups().length} chủ đề · ${TPD.all().length} từ · đã thuộc ${TPD.all().filter(x=>TPD.S.known[x.h]).length}</small></span><span class="chip">Vào học →</span></a></div>`};
+ const cy=[Object.keys(CYD.S.known).length,CYD.all().length,CYD.due().length],my=[Object.keys(MYD.S.known).length,MYD.all().length,MYD.due().length,MYD.groups().length],tp=[TPD.all().filter(x=>TPD.S.known[x.h]).length,TPD.all().length,TPD.groups().length];
+ const nDue=gDue(false).length,ls=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
+ const TABS=[["book","📚","Giáo trình",`${MAINB.length} cuốn`],["skill","🎯","Luyện kỹ năng","Nghe chép · Viết"],["more","🍀","Học thêm",`${XB.length+3} mục`],["rev","🔁","Ôn tập",nDue?`${nDue} mục đến hạn`:"Tổng quan"]];
+ let tab=ls("hsk.htab");if(!TABS.some(t=>t[0]==tab))tab=XB.some(b=>b[4].includes(BK))?"more":"book";
+ const pills=b=>`<div class="lpills">${b[4].map(id=>{const B=BOOKS[id];return `<button class="lpill ${id==BK?"cur":""}" data-book2="${id}" title="${esc(B.LESSON.title)}">${esc(B.META.tag)}</button>`}).join("")}</div>${b[4].includes(BK)?`<small class="note">Đang học: ${esc(META.tag)} · <span class="han">${esc(LESSON.title)}</span></small>`:""}`;
+ const tile=(href,ic,t,sub,cta)=>`<a class="card htile" href="${href}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${sub}</small></span><span class="chip">${cta}</span></a>`;
+ const subtabs=(key,L,def)=>{let v=ls(key);if(!L.some(x=>x[0]==v))v=def;return [v,`<div class="hsubs">${L.map(x=>`<button class="hsub ${x[0]==v?"on":""}" data-hsub="${key}|${x[0]}">${x[1]} <span>${esc(x[2])}</span></button>`).join("")}</div>`]};
+ let body="";
+ if(tab=="book"){const [v,st]=subtabs("hsk.hbook",MAINB.map(b=>[b[0],b[1],b[2]]),(MAINB.find(b=>b[4].includes(BK))||MAINB[0])[0]);const b=MAINB.find(x=>x[0]==v);
+  body=`${st}<div class="hbox"><div class="bgh"><span style="font-size:28px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div>${pills(b)}</div>`}
+ else if(tab=="skill")body=`<div class="grid g2">${tile("#dictation","🎧","Nghe chép",`Nghe từ, câu của mọi bài rồi gõ lại${(()=>{const x=DCS.hist[0];return x?` · lần gần nhất ${x.acc}%`:""})()}`,"Luyện →")}${tile("#writing","✍️","Luyện viết",`${WR.length} đề biểu đồ và nghị luận · AI chấm${(()=>{const n=WR.filter(w=>WRS.ai[w.id]&&!WRS.ai[w.id].err).length;return n?` · đã chấm ${n}`:""})()}`,"Luyện →")}</div>`;
+ else if(tab=="more"){const L=[...XB.map(b=>[b[0],b[1],b[2]]),["idioms","🐲","Thành ngữ"],["topics","🗂️","Học theo chủ đề"],["custom","🌱","Từ vựng riêng"]];
+  const [v,st]=subtabs("hsk.hmore",L,(XB.find(b=>b[4].includes(BK))||XB[0]||["idioms"])[0]);const b=XB.find(x=>x[0]==v);
+  body=st+(b?`<div class="hbox"><div class="bgh"><span style="font-size:28px">${b[1]}</span><span><b class="han">${b[2]}</b><small>${b[3]} · ${b[4].length} bài</small></span></div>${pills(b)}</div>`
+   :v=="idioms"?tile("#idioms","🐲","Thành ngữ",`${cy[1]} thành ngữ · ${CY.length} chủ đề · đã thuộc ${cy[0]}${cy[2]?` · ${cy[2]} cần ôn`:""}`,"Vào học →")
+   :v=="topics"?tile("#topics","🗂️","Học theo chủ đề",`${tp[2]} chủ đề · ${tp[1]} từ · đã thuộc ${tp[0]}`,"Vào học →")
+   :`${tile("#custom","🌱","Từ vựng – Bài đọc riêng",`${my[3]} chủ đề · ${my[1]} từ · đã thuộc ${my[0]}${my[2]?` · ${my[2]} cần ôn`:""}`,"Vào học →")}<div style="margin-top:12px">${shCard()}</div>`)}
+ else body=`<div class="grid g2">${tile("#srs","🔁","Ôn tập chung",nDue?`${nDue} mục đến hạn hôm nay`:"Chưa có mục nào đến hạn","Ôn ngay →")}${tile("#dashboard","📊","Tổng quan","Tiến độ, hoạt động 7 ngày, sao lưu","Xem →")}</div>`;
+ return `<div class="card hero homehero hero2"><div class="hm">${mimg("welcome")}</div><div><span class="chip han">${hi}</span><div class="big han">你好！欢迎回来</div><p class="han" style="margin:4px 0 0;font-size:18px">我是四叶草小精灵。今天你想<span class="nw">学点什么呢？</span></p>
+ <div class="row" style="margin-top:8px;gap:8px">${streak()?`<span class="chip han">🔥 已连续学习 ${streak()} 天</span>`:""}<a class="chip" href="#book">▶ Học tiếp: ${esc(META.name)} · ${esc(META.tag)}</a>${nDue?`<a class="chip" href="#srs">🔁 ${nDue} mục cần ôn</a>`:""}</div></div></div>
+ <div class="htabs" role="tablist">${TABS.map(t=>`<button class="htab t-${t[0]} ${t[0]==tab?"on":""}" role="tab" aria-selected="${t[0]==tab}" data-htab="${t[0]}"><span class="ti">${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join("")}</div>
+ <div class="card hpanel t-${tab}">${body}</div>`};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-htab],[data-hsub]");if(!t)return;try{if(t.dataset.htab)localStorage.setItem("hsk.htab",t.dataset.htab);else{const [k,v]=t.dataset.hsub.split("|");localStorage.setItem(k,v)}}catch(_){}rerender()});
 VIEWS.book=()=>{const P=progress(),dueN=due().length;
  const items=[["vocab","🌿","Từ vựng","Flashcard, danh sách từ",`${P.seen}/${VOCAB.length} từ`],["grammar","✨","Ngữ pháp","Từng điểm một",`${P.g}/${GRAMMAR.length} điểm`],["reading","📖","Bài khoá","Đọc, tra từ, bản dịch",S.read?"Đã đọc":"Chưa đọc"],["exercises","✏️","Bài tập","Làm từng bài một",`${P.exDone}/${GX.length} bài`],["translate","💬","Luyện dịch","AI chấm bài",`${TR1.length+TR2.length} câu`],["review","🔁","Ôn tập","Lặp lại ngắt quãng",dueN?`${dueN} từ đến hạn`:"Chưa có từ đến hạn"],["dictation","🎧","Nghe chép","Nghe từ, câu của bài này rồi gõ lại","听写"]].filter(i=>hasP(i[0]));
  return `<div class="phead"><div><h1>${esc(META.name)}</h1><p class="sub">${esc(META.label)} · ${esc(LESSON.title)} · hoàn thành ${P.pct}%</p>${BKOF(BK)[4].length>1?`<label class="lsel">Chọn bài: <select class="dsel" data-lsel>${BKOF(BK)[4].map(id=>`<option value="${id}" ${id==BK?"selected":""}>${esc(BOOKS[id].META.label)} · ${esc(BOOKS[id].LESSON.title)}</option>`).join("")}</select></label>`:""}</div>${mascot("happy","Chọn phần muốn học nha!","Học xong phần nào thì quay lại đây chọn phần khác.")}</div>
