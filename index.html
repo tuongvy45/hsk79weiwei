@@ -2262,10 +2262,10 @@ document.addEventListener("input",e=>{const t=e.target;
  if(t.id=="wrin"){WRS.d[WRS.cur]=t.value;wrSave();const c=$("#wcount"),x=wrGet(WRS.cur),n=wrLen(t.value);if(c){c.textContent=n+" / "+wrTarget(x)+" chữ";c.classList.toggle("ok",n>=wrTarget(x)*.9)}}
  if(t.id=="wrmyq"){WRS.my.q=t.value;wrSave()}});
 document.addEventListener("keydown",e=>{if(e.target.id!="dcin"||e.key!="Enter"||e.isComposing||e.keyCode==229||e.shiftKey)return;e.preventDefault();if(!DC.res[DC.i])dcCheck();else $("[data-dc^=next]")?.click()});
-// ===== TÀI KHOẢN: ảnh đại diện + đăng nhập (Firebase Auth REST) + đồng bộ tiến độ (Firestore REST)
-const FBC0={apiKey:"",projectId:""}; // cấu hình máy chủ đồng bộ (Firebase), điền khi đã tạo project
-const fbc=()=>{let o={};try{o=JSON.parse(localStorage.getItem("hsk.fb")||"{}")||{}}catch(e){}return o.apiKey&&o.projectId?o:FBC0};
-const fbOn=()=>!!(fbc().apiKey&&fbc().projectId);
+// ===== TÀI KHOẢN: ảnh đại diện + đăng nhập + đồng bộ tiến độ (máy chủ: Google Sheets + Apps Script, xem sync/Code.gs)
+const GSURL=""; // địa chỉ Web app của Google Apps Script (máy chủ đồng bộ = Google Sheets)
+const gsu=()=>{const v=(()=>{try{return localStorage.getItem("hsk.gs")||""}catch(e){return ""}})();return /^https:\/\/script\.google\.com\//.test(v)?v:GSURL};
+const fbOn=()=>!!gsu();
 const AVS=[["crab","小螃蟹","Cua nhỏ"],["crane","千纸鹤","Hạc giấy"],["tangyuan","小汤圆","Bánh trôi"],["clover","四叶草","Cỏ bốn lá"]];
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const avKey=()=>{const v=lsGet("hsk.av");return AVS.some(a=>a[0]==v)?v:""};
@@ -2282,19 +2282,14 @@ Storage.prototype.setItem=function(k,v){const old=this===localStorage&&SYK(k)?th
 const acct=()=>{try{return JSON.parse(localStorage.getItem("hsk.acct")||"null")}catch(e){return null}};
 const acctSave=a=>{try{a?_set.call(localStorage,"hsk.acct",JSON.stringify(a)):_rm.call(localStorage,"hsk.acct")}catch(e){}};
 function sySoon(){if(!acct()||!fbOn())return;clearTimeout(syTimer);syTimer=setTimeout(()=>sync(false),8000)}
-// ---- Firebase REST
-const AERR={EMAIL_EXISTS:"Email này đã có tài khoản, bạn chọn “Đăng nhập” nhé.",INVALID_LOGIN_CREDENTIALS:"Email hoặc mật khẩu chưa đúng.",INVALID_PASSWORD:"Mật khẩu chưa đúng.",EMAIL_NOT_FOUND:"Chưa có tài khoản với email này.",INVALID_EMAIL:"Email chưa đúng định dạng.",WEAK_PASSWORD:"Mật khẩu cần ít nhất 6 ký tự.",MISSING_PASSWORD:"Bạn nhập mật khẩu nhé.",TOO_MANY_ATTEMPTS_TRY_LATER:"Thử sai nhiều lần quá, bạn đợi vài phút rồi thử lại.",USER_DISABLED:"Tài khoản này đã bị khoá.",OPERATION_NOT_ALLOWED:"Máy chủ chưa bật đăng nhập bằng email.",CONFIGURATION_NOT_FOUND:"Máy chủ chưa bật đăng nhập bằng email.",TOKEN_EXPIRED:"Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé.",USER_NOT_FOUND:"Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé.",INVALID_REFRESH_TOKEN:"Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé."};
-async function fbAuth(path,body,form){const r=await fetch((form?"https://securetoken.googleapis.com/v1/":"https://identitytoolkit.googleapis.com/v1/")+path+"?key="+encodeURIComponent(fbc().apiKey),{method:"POST",headers:{"content-type":form?"application/x-www-form-urlencoded":"application/json"},body:form?new URLSearchParams(body):JSON.stringify(body)});
- const j=await r.json().catch(()=>({}));if(!r.ok){const c=String(j.error?.message||"HTTP "+r.status).split(" ")[0].replace(/:$/,"");throw {code:c,msg:AERR[c]||"Lỗi máy chủ: "+c}}return j}
-async function fbToken(){const a=acct();if(!a)throw {code:"nologin",msg:"Bạn chưa đăng nhập."};
- if(a.exp>Date.now()+60000)return a.idToken;
- const j=await fbAuth("token",{grant_type:"refresh_token",refresh_token:a.refreshToken},1);a.idToken=j.id_token;a.refreshToken=j.refresh_token;a.exp=Date.now()+(+j.expires_in||3600)*1000;acctSave(a);return a.idToken}
-const fsURL=()=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fbc().projectId)}/databases/(default)/documents/users/${encodeURIComponent(acct().uid)}`;
-async function fsGet(){const r=await fetch(fsURL(),{headers:{authorization:"Bearer "+await fbToken()}});if(r.status==404)return null;
- if(!r.ok){const j=await r.json().catch(()=>({}));throw {code:"fs"+r.status,msg:r.status==403?"Máy chủ từ chối truy cập (kiểm tra Firestore Rules).":"Không đọc được dữ liệu trên máy chủ ("+r.status+(j.error?.message?": "+j.error.message:"")+")."}}
- const f=(await r.json()).fields||{};return {data:JSON.parse(f.data?.stringValue||"{}"),mt:JSON.parse(f.mt?.stringValue||"{}"),updated:+(f.updated?.integerValue||0)}}
-async function fsPut(o,keepalive){const r=await fetch(fsURL(),{method:"PATCH",keepalive:!!keepalive,headers:{authorization:"Bearer "+await fbToken(),"content-type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(o.data)},mt:{stringValue:JSON.stringify(o.mt)},updated:{integerValue:String(o.updated)},email:{stringValue:acct().email||""}}})});
- if(!r.ok){const j=await r.json().catch(()=>({}));throw {code:"fs"+r.status,msg:r.status==403?"Máy chủ từ chối ghi (kiểm tra Firestore Rules).":"Không lưu được lên máy chủ ("+r.status+(j.error?.message?": "+j.error.message:"")+")."}}}
+// ---- Google Apps Script (Sheets)
+const AERR={EXISTS:"Email này đã có tài khoản, bạn chọn “Đăng nhập” nhé.",BAD_LOGIN:"Email hoặc mật khẩu chưa đúng.",BAD_EMAIL:"Email chưa đúng định dạng.",WEAK:"Mật khẩu cần ít nhất 6 ký tự.",NOAUTH:"Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé.",BAD_CODE:"Mã xác nhận chưa đúng hoặc đã hết hạn.",SERVER:"Máy chủ đang lỗi, bạn thử lại sau nhé."};
+async function gs(action,o={},keepalive){let r;try{r=await fetch(gsu(),{method:"POST",keepalive:!!keepalive,body:JSON.stringify({action,...o})})}catch(e){throw {code:"net",msg:"Không kết nối được máy chủ, kiểm tra mạng giúp mình nhé."}}
+ const j=await r.json().catch(()=>null);if(!j)throw {code:"http"+r.status,msg:"Máy chủ trả lời lạ ("+r.status+"). Kiểm tra lại địa chỉ Web app và quyền “Anyone”."};
+ if(!j.ok)throw {code:j.code,msg:AERR[j.code]||"Lỗi máy chủ: "+(j.code||"?")};return j}
+const tok=()=>{const a=acct();if(!a)throw {code:"nologin",msg:"Bạn chưa đăng nhập."};return {email:a.email,token:a.token}};
+async function fsGet(){const j=await gs("get",tok());let d={},m={};try{d=JSON.parse(j.data||"{}");m=JSON.parse(j.mt||"{}")}catch(e){}return {data:d,mt:m,updated:+j.updated||0}}
+async function fsPut(o,keepalive){await gs("put",{...tok(),data:JSON.stringify(o.data),mt:JSON.stringify(o.mt),updated:o.updated},keepalive)}
 // ---- gộp dữ liệu khi cả hai máy cùng học
 const isObj=x=>x&&typeof x=="object"&&!Array.isArray(x);
 function dMerge(a,b,preferB){if(isObj(a)&&isObj(b)){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=!(k in a)?b[k]:!(k in b)?a[k]:dMerge(a[k],b[k],preferB);return o}
@@ -2333,7 +2328,7 @@ async function sync(apply,manual){if(!acct()||!fbOn()||syBusy)return;syBusy=1;cl
 function acRefresh(){const b=$("#syncbar");if(b)b.hidden=!syPend;if(page=="account")rerender();sideRender();acBtn()}
 function acBtn(){const b=$("#acbtn");if(!b)return;const k=avKey();b.innerHTML=k?avImg(k,"tiny"):"👤";b.title=b.ariaLabel=acct()?"Tài khoản":"Đăng nhập"}
 // ---- trang Tài khoản
-let acMode="in",acErr="",acBusy=0;
+let acMode="in",acErr="",acBusy=0,acRsEmail="";
 function acSB(){const a=acct(),k=avKey(),n=nick();return `<a class="sb sbacct" href="#account" title="Tài khoản và ảnh đại diện">${k?avImg(k):mimg("welcome")}<div><b>${esc(n||"HSK 7–9")}</b><small>${a?(syPend?"⚠️ Có tiến độ mới, bấm để tải":syMsg&&!syBusy?"⚠️ Chưa đồng bộ được":"☁️ Đã đăng nhập · đồng bộ"):fbOn()?"Đăng nhập để đồng bộ":"Góc tự học tiếng Trung"}</small></div></a>`}
 VIEWS.account=()=>{const a=acct(),k=avKey(),at=+(lsGet("hsk.sync.at")||0);
  return `<div class="phead"><div><h1>👤 Tài khoản</h1><p class="sub">Chọn ảnh đại diện, đặt tên, và đăng nhập để tiến độ học trên điện thoại và máy tính luôn giống nhau.</p></div>${k?`<div class="mascot">${avImg(k,"mimg")}<div class="bubble"><b>${esc(nick()||"Chào bạn!")}</b><span>${esc(AVS.find(x=>x[0]==k)[1])} sẽ học cùng bạn.</span></div></div>`:mascot("welcome","Chọn bạn đồng hành nhé!","Bấm vào một nhân vật bên dưới.")}</div>
@@ -2344,15 +2339,16 @@ VIEWS.account=()=>{const a=acct(),k=avKey(),at=+(lsGet("hsk.sync.at")||0);
  :a?`<p>Đang đăng nhập: <b>${esc(a.email)}</b></p><p class="note">${syBusy?"Đang đồng bộ…":syMsg?"⚠️ "+esc(syMsg):at?"Đồng bộ lần cuối: "+ago(at):"Chưa đồng bộ lần nào."}${syPend?" · Có tiến độ mới từ thiết bị khác.":""}</p>
   <div class="row" style="gap:10px;flex-wrap:wrap">${syPend?`<button class="btn" data-ac="pull">⬇️ Tải tiến độ mới về</button>`:`<button class="btn" data-ac="sync" ${syBusy?"disabled":""}>🔄 Đồng bộ ngay</button>`}<button class="ghost" data-ac="out">Đăng xuất</button></div>
   <p class="note" style="margin-top:10px">Tiến độ tự lưu lên tài khoản vài giây sau mỗi lần bạn học, và tự tải về khi bạn mở app trên máy khác. Nếu hai máy cùng học một bài khi mất mạng, Bé cỏ sẽ gộp lại, giữ phần đã học của cả hai.</p>`
- :`<div class="tabs2"><button data-ac="m|in" class="${acMode=="in"?"on":""}">Đăng nhập</button><button data-ac="m|up" class="${acMode=="up"?"on":""}">Tạo tài khoản</button></div>
-  <form id="acform" class="acform" autocomplete="on"><input id="acemail" type="email" placeholder="Email" autocomplete="email" required><input id="acpass" type="password" placeholder="Mật khẩu${acMode=="up"?" (ít nhất 6 ký tự)":""}" autocomplete="${acMode=="up"?"new-password":"current-password"}" required minlength="6">
-  ${acErr?`<p class="aiout bad" style="margin:0">${esc(acErr)}</p>`:""}<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" type="submit" ${acBusy?"disabled":""}>${acBusy?"Đang xử lý…":acMode=="up"?"Tạo tài khoản":"Đăng nhập"}</button>${acMode=="in"?`<button class="ghost" type="button" data-ac="reset">Quên mật khẩu?</button>`:""}</div></form>
+ :`<div class="tabs2"><button data-ac="m|in" class="${acMode!="up"?"on":""}">Đăng nhập</button><button data-ac="m|up" class="${acMode=="up"?"on":""}">Tạo tài khoản</button></div>
+  <form id="acform" class="acform" autocomplete="on">${acMode=="rs"?`<p class="note" style="margin:0">Mình đã gửi mã 6 số tới email bên dưới. Nhập mã và mật khẩu mới nhé.</p>`:""}<input id="acemail" type="email" placeholder="Email" autocomplete="email" required value="${esc(acRsEmail)}">${acMode=="rs"?`<input id="accode" inputmode="numeric" placeholder="Mã 6 số trong email" autocomplete="one-time-code" required maxlength="6">`:""}<input id="acpass" type="password" placeholder="${acMode=="rs"?"Mật khẩu mới (ít nhất 6 ký tự)":acMode=="up"?"Mật khẩu (ít nhất 6 ký tự)":"Mật khẩu"}" autocomplete="${acMode=="in"?"current-password":"new-password"}" required minlength="6">
+  ${acErr?`<p class="aiout bad" style="margin:0">${esc(acErr)}</p>`:""}<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" type="submit" ${acBusy?"disabled":""}>${acBusy?"Đang xử lý…":acMode=="rs"?"Đổi mật khẩu":acMode=="up"?"Tạo tài khoản":"Đăng nhập"}</button>${acMode=="in"?`<button class="ghost" type="button" data-ac="reset">Quên mật khẩu?</button>`:acMode=="rs"?`<button class="ghost" type="button" data-ac="m|in">Quay lại</button>`:""}</div></form>
   <p class="note" style="margin-top:10px">Lần đầu đăng nhập trên mỗi máy, tiến độ có sẵn trên máy đó sẽ được gộp vào tài khoản, không bị mất.</p>`}</div>`};
-async function acSubmit(){const em=($("#acemail")||{}).value?.trim(),pw=($("#acpass")||{}).value||"";if(!em||!pw)return;
+async function acSubmit(){const em=($("#acemail")||{}).value?.trim(),pw=($("#acpass")||{}).value||"";if(!em||!pw)return;acRsEmail=em;const code=($("#accode")||{}).value?.trim();
  acBusy=1;acErr="";rerender();
- try{const j=await fbAuth(acMode=="up"?"accounts:signUp":"accounts:signInWithPassword",{email:em,password:pw,returnSecureToken:true});
-  acctSave({email:j.email||em,uid:j.localId,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000});
-  _rm.call(localStorage,"hsk.sync.last");acBusy=0;toast(acMode=="up"?"Đã tạo tài khoản 🎉":"Đã đăng nhập 🎉");await sync(true,true)}
+ try{
+  const mode=acMode;const j=await gs(acMode=="rs"?"reset":acMode=="up"?"signup":"login",{email:em,pass:pw,code});
+  acctSave({email:j.email||em,token:j.token});acMode="in";
+  _rm.call(localStorage,"hsk.sync.last");acBusy=0;toast(mode=="rs"?"Đã đổi mật khẩu và đăng nhập 🎉":mode=="up"?"Đã tạo tài khoản 🎉":"Đã đăng nhập 🎉");await sync(true,true)}
  catch(e){acErr=e.msg||"Chưa đăng nhập được, kiểm tra mạng giúp mình nhé."}finally{acBusy=0;if(page=="account")rerender();sideRender();acBtn()}}
 document.addEventListener("submit",e=>{if(e.target.id=="acform"){e.preventDefault();acSubmit()}});
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-ac],[data-av],#acbtn,#syncbar button");if(!t)return;
@@ -2361,9 +2357,9 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-ac],
  if(t.dataset.av){localStorage.setItem("hsk.av",t.dataset.av);rerender();sideRender();acBtn();return}
  const[a,v]=t.dataset.ac.split("|");
  if(a=="m"){acMode=v;acErr="";rerender()}else if(a=="sync")sync(false,true);else if(a=="pull")sync(true,true);
- else if(a=="out"){if(confirm("Đăng xuất? Tiến độ vẫn giữ trên máy này.")){acctSave(null);_rm.call(localStorage,"hsk.sync.last");syPend=0;syMsg="";rerender();sideRender();acBtn()}}
+ else if(a=="out"){if(confirm("Đăng xuất? Tiến độ vẫn giữ trên máy này.")){try{gs("logout",tok()).catch(()=>{})}catch(e){}acctSave(null);_rm.call(localStorage,"hsk.sync.last");syPend=0;syMsg="";rerender();sideRender();acBtn()}}
  else if(a=="reset"){const em=($("#acemail")||{}).value?.trim();if(!em){acErr="Bạn nhập email trước, rồi bấm “Quên mật khẩu?”.";rerender();return}
-  try{await fbAuth("accounts:sendOobCode",{requestType:"PASSWORD_RESET",email:em});acErr="";toast("Đã gửi email đặt lại mật khẩu, bạn kiểm tra hộp thư nhé")}catch(err){acErr=err.msg;rerender()}}});
+  acBusy=1;rerender();try{await gs("resetReq",{email:em});acRsEmail=em;acMode="rs";acErr="";toast("Đã gửi mã 6 số vào email, bạn kiểm tra hộp thư (cả mục Spam) nhé")}catch(err){acErr=err.msg}finally{acBusy=0;rerender()}}});
 document.addEventListener("change",e=>{if(e.target.id=="acnick"){localStorage.setItem("hsk.nick",e.target.value.trim());sideRender()}});
 document.addEventListener("visibilitychange",()=>{if(!acct()||!fbOn())return;if(document.visibilityState=="hidden"){if(syTimer){clearTimeout(syTimer);sync(false)}}else sync(true)});
 {const sb=document.createElement("div");sb.id="syncbar";sb.hidden=true;sb.innerHTML=`<span>☁️ Có tiến độ mới từ thiết bị khác</span><button class="btn sm">Tải về</button>`;document.body.appendChild(sb)}
