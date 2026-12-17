@@ -1,0 +1,17 @@
+{
+  "name": "HSK 7–9 · 顶石中文 & 成功之路",
+  "short_name": "HSK 7–9",
+  "description": "Tự học tiếng Trung HSK 7–9: flashcard, bài đọc, ngữ pháp, bài tập, thành ngữ, ôn tập.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F8FAF5",
+  "theme_color": "#21836A",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
