@@ -464,6 +464,23 @@ mark.okw{background:color-mix(in srgb,#3a9a5b 25%,transparent);border-radius:4px
 .skbox{border-color:color-mix(in srgb,var(--k) 45%,var(--line))!important}.skbox .bgh b{color:var(--k)}
 .sklbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:8px 12px 0}
 @media(max-width:600px){.skgrid{gap:6px}.sktab{padding:10px 2px 8px;border-radius:14px}.sktab .ski{font-size:26px}.sktab b{font-size:15px}.sktab small{display:none}}
+
+.bdviews{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.bdviews button{font:inherit;font-weight:800;font-size:15px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.bdviews button span{margin-right:4px}.bdviews button small{background:var(--pri-soft);border-radius:99px;padding:0 7px;font-size:12px}.bdviews button.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 60%,#000)}.bdviews button.on small{background:rgba(255,255,255,.25)}
+.bdnext{justify-content:center;gap:8px;margin-top:12px}
+.bdvm{justify-content:space-between;align-items:center;margin-bottom:10px}
+.bdvl{padding:4px 14px!important}.bdvr{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}.bdvr:last-child{border-bottom:0}.bdvr.kn .bdvn{background:#3a9a5b;color:#fff}
+.bdvn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri-soft);display:grid;place-items:center;font-weight:800;font-size:13px;margin-top:4px}.bdvm2{flex:1;min-width:0}.bdvvi{margin:2px 0 4px}.bdvr .bdvh b{font-size:24px}
+.bdfcw{max-width:560px;margin:0 auto}.bdbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:10px}.bdbar i{display:block;height:100%;background:var(--pri)}
+.bdfc{perspective:1200px;height:330px;cursor:pointer;margin-bottom:12px}.bdfin{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}.bdfc.flip .bdfin{transform:rotateY(180deg)}
+.bdff,.bdfb{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;border:2.5px solid var(--line);box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;overflow:auto}
+.bdff{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 12%,var(--card)),var(--card))}.bdff .chip{position:absolute;left:14px;top:12px}.bdknb{position:absolute;right:14px;top:12px;font-size:12px;font-weight:800;color:#3a9a5b}
+.bdff b{font-size:clamp(44px,12vw,72px);font-family:"Songti SC","STSong","Noto Serif SC",serif}
+.bdfb{background:var(--card);transform:rotateY(180deg)}.bdfb b{font-size:40px;font-family:"Songti SC","STSong","Noto Serif SC",serif}.bdfb .py{font-size:20px;color:var(--pri);margin:0}.bdfvi{font-size:18px;font-weight:700;margin:0}.bdfb .bdex{text-align:left;cursor:default}
+.bdfcb{justify-content:center;gap:8px;margin-bottom:10px}.bdfcb .bdyes{background:#3a9a5b;border-color:#3a9a5b}
+.bdgc{margin-top:0}.bdgx{background:var(--pri-soft);border-radius:12px;padding:8px 12px;margin:8px 0}.bdgx small{font-weight:800;color:var(--mute)}.bdgx p{margin:4px 0;font-size:18px;line-height:1.7}.bdgx p[data-bd]{cursor:pointer}
+.bdbody p.flash,.bdbody h3.flash{animation:bdfl 1.8s}
+@media(max-width:600px){.bdviews button{font-size:13px;padding:8px 2px}.bdfc{height:300px}.bdfcb{gap:5px}.bdfcb button{padding:8px 10px}}
 </style>
 <meta name="theme-color" content="#21836A">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2858,7 +2875,7 @@ BAO.push({"id": "b18", "page": 18, "sec": "新农村", "kicker": "江西省石�
 // ===== ĐỌC BÁO 人民日报 (dữ liệu: BAO từ data_bao*.js). Lưu: baodoc.v1 {read:{id:1}, saved:{từ:{p,vi}}, fs}
 const BDST=xLoad("baodoc.v1",{});BDST.read=BDST.read||{};BDST.saved=BDST.saved||{};
 const bdSave=()=>xSave("baodoc.v1",BDST);
-let BD={id:null,sec:"",tab:"v",list:"all"};
+let BD={id:null,sec:"",view:"read",vm:"list",ci:0,flip:0,gi:0,list:"all"};
 const bdA=()=>BAO.find(x=>x.id==BD.id);
 const BDCOL={"要闻":"#C8102E","社会":"#E07A1F","民生":"#2E86AB","新农村":"#3A9A5B","评论":"#7B4FA0","理论":"#5B6B8C","体育":"#0F9D8A","国际":"#1F5FAE","记者调查":"#B5472E","特别报道":"#A23B72","国际副刊":"#8C6D1F","副刊":"#8C6D1F","广告":"#6C7A89"};
 const bdCol=a=>a.col||BDCOL[a.sec]||"#21836A";
@@ -2897,23 +2914,42 @@ function bdArticle(a){const c=bdCol(a),V=a.vocab.map(v=>v[0]).sort((x,y)=>y.leng
   if(p.startsWith("> "))return `<blockquote class="bdq han">${bdPara(p.slice(2),V)}</blockquote>`;
   const m=p.match(/^\[img (\S+)\s*\|\s*(.*)\]$/);if(m)return `<figure class="bdfig"><img src="${m[1]}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption class="han">${esc(m[2])}</figcaption></figure>`;
   const h=`<p class="han ${first?"bdlead":""}">${bdPara(p,V)}</p>`;first=0;return h}).join("");
- return `<div class="bdtop"><button class="ghost" data-bd="back">← Danh sách bài báo</button><span class="bdfs">Cỡ chữ <button data-bd="fs|-1">A−</button><button data-bd="fs|1">A+</button></span></div>
- <article class="bdart" style="--c:${c};--bfs:${BDST.fs||19}px">
+ const VW=[["read","📰","Bài báo",""],["vocab","📒","Từ vựng",a.vocab.length],["gram","🧩","Ngữ pháp",a.gram.length]];
+ const top=`<div class="bdtop"><button class="ghost" data-bd="back">← Danh sách bài báo</button>${BD.view=="read"?`<span class="bdfs">Cỡ chữ <button data-bd="fs|-1">A−</button><button data-bd="fs|1">A+</button></span>`:""}</div>
+ <div class="bdviews" style="--c:${c}">${VW.map(x=>`<button class="${BD.view==x[0]?"on":""}" data-bd="view|${x[0]}"><span>${x[1]}</span>${x[2]}${x[3]!==""?` <small>${x[3]}</small>`:""}</button>`).join("")}</div>`;
+ if(BD.view=="vocab")return top+bdVocab(a);
+ if(BD.view=="gram")return top+bdGram(a);
+ return top+`<article class="bdart" style="--c:${c};--bfs:${BDST.fs||19}px">
   <div class="bdstrip"><span class="han">人民日报</span><span>2026年12月18日 · 第${a.page}版</span><span class="bdtag">${esc(a.sec)}</span></div>
   ${a.kicker?`<p class="bdkick han">${esc(a.kicker)}</p>`:""}<h1 class="bdh han">${bdPara(a.title,V)}</h1>${a.sub?`<p class="bdkick han">${esc(a.sub)}</p>`:""}
   <p class="bdvi">${esc(a.vi)}</p><p class="bdby han">${esc(a.by||"")}<span class="note"> · ≈ ${bdMin(a)} phút đọc · ${bdLen(a)} chữ</span></p>
   ${hero?`<figure class="bdfig bdhero"><img src="${hero[0]}" alt="" onerror="this.parentNode.remove()">${hero[1]?`<figcaption class="han">${esc(hero[1])}</figcaption>`:""}</figure>`:""}
   ${a.sum?`<details class="bdsum" open><summary>💡 Tóm tắt nội dung</summary><p>${esc(a.sum)}</p></details>`:""}
   <div class="bdbody">${body}</div>
-  <p class="bdhint">Chạm vào từ để tra · từ <span class="bw bv">gạch chân</span> có trong danh sách từ vựng bên dưới</p>
+  <p class="bdhint">Chạm vào từ để tra · từ <span class="bw bv">gạch chân</span> có trong mục 📒 Từ vựng</p>
  </article>
- <div class="bdtabs"><button class="${BD.tab=="v"?"on":""}" data-bd="tab|v">📒 Từ vựng hay (${a.vocab.length})</button><button class="${BD.tab=="g"?"on":""}" data-bd="tab|g">🧩 Ngữ pháp hay (${a.gram.length})</button></div>
- <div id="bdlist">${bdTab(a)}</div>
+ <div class="row bdnext"><button class="ghost" data-bd="view|vocab">📒 Học ${a.vocab.length} từ vựng của bài →</button><button class="ghost" data-bd="view|gram">🧩 Xem ${a.gram.length} ngữ pháp →</button></div>
  <div class="row" style="justify-content:space-between;margin-top:12px">${(()=>{const i=BAO.indexOf(a),p=BAO[i-1],n=BAO[i+1];return `${p?`<button class="ghost" data-bd="open|${p.id}">← Bài trước</button>`:"<span></span>"}<button class="btn ${BDST.read[a.id]?"on":""}" data-bd="read|${a.id}">${BDST.read[a.id]?"✓ Đã đọc xong":"Đánh dấu đã đọc"}</button>${n?`<button class="ghost" data-bd="open|${n.id}">Bài sau →</button>`:"<span></span>"}`})()}</div>`}
 function bdSent(a,w){for(const p of a.body){if(/^(##|\[img)/.test(p))continue;const s=p.replace(/^> /,"").split(/(?<=[。？！；])/).find(x=>x.includes(w));if(s)return s.trim()}return ""}
-function bdTab(a){const hl=(s,w)=>esc(s).split(esc(w)).join(`<mark>${esc(w)}</mark>`);
- if(BD.tab=="g")return a.gram.map((g,k)=>`<div class="card bdg"><div class="bdgh"><span class="chip">${k+1}</span><b class="han">${esc(g[0])}</b></div><p>${esc(g[1])}</p>${g[2]?`<p class="bdex han">📰 ${esc(g[2])}</p>`:""}${g[3]?`<p class="bdex han">✏️ ${esc(g[3])}${g[4]?`<br><small class="note">${esc(g[4])}</small>`:""}</p>`:""}</div>`).join("");
- return `<div class="bdvoc">${a.vocab.map(v=>{const s=v[3]||bdSent(a,v[0]);return `<div class="bdv"><div class="bdvh"><button class="spk" data-say="${esc(v[0])}" aria-label="Nghe">🔊</button><b class="han">${esc(v[0])}</b><span class="py">${esc(v[1])}</span><button class="bdst ${BDST.saved[v[0]]?"on":""}" data-bd="save|${esc(v[0])}|${esc(v[1])}|${esc(v[2])}" title="Lưu từ">${BDST.saved[v[0]]?"★":"☆"}</button></div><p>${esc(v[2])}</p>${s?`<p class="bdex han" data-bd="find|${esc(v[0])}" title="Xem trong bài">📍 ${hl(s,v[0])}</p>`:""}</div>`}).join("")}</div>`}
+const bdHL=(s,w)=>esc(s).split(esc(w)).join(`<mark>${esc(w)}</mark>`);
+function bdVocab(a){const V=a.vocab,K=BDST.known=BDST.known||{},nk=V.filter(v=>K[a.id+"|"+v[0]]).length;
+ const mt=`<div class="row bdvm"><div class="tabs2"><button class="${BD.vm=="list"?"on":""}" data-bd="vm|list">📋 Danh sách</button><button class="${BD.vm=="card"?"on":""}" data-bd="vm|card">🃏 Flashcard</button></div><span class="note">Đã thuộc ${nk}/${V.length}</span></div>`;
+ if(BD.vm=="list")return mt+`<div class="card bdvl">${V.map((v,k)=>{const s=v[3]||bdSent(a,v[0]),kn=K[a.id+"|"+v[0]];return `<div class="bdvr ${kn?"kn":""}"><span class="bdvn">${k+1}</span><div class="bdvm2"><div class="bdvh"><b class="han">${esc(v[0])}</b><span class="py">${esc(v[1])}</span><button class="spk" data-say="${esc(v[0])}" aria-label="Nghe">🔊</button><button class="bdst ${BDST.saved[v[0]]?"on":""}" data-bd="save|${esc(v[0])}|${esc(v[1])}|${esc(v[2])}" title="Lưu vào Từ đã lưu">${BDST.saved[v[0]]?"★":"☆"}</button></div><p class="bdvvi">${esc(v[2])}</p>${s?`<p class="bdex han" data-bd="find|${esc(v[0])}" title="Xem trong bài">📍 ${bdHL(s,v[0])}</p>`:""}</div></div>`}).join("")}</div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-bd="vm|card">🃏 Ôn bằng flashcard</button></div>`;
+ BD.ci=Math.max(0,Math.min(BD.ci,V.length-1));const v=V[BD.ci],s=v[3]||bdSent(a,v[0]),kn=K[a.id+"|"+v[0]];
+ return mt+`<div class="bdfcw"><div class="bdbar"><i style="width:${Math.round((BD.ci+1)*100/V.length)}%"></i></div>
+ <div class="bdfc ${BD.flip?"flip":""}" data-bd="flip" style="--c:${bdCol(a)}"><div class="bdfin">
+  <div class="bdff"><span class="chip">${BD.ci+1}/${V.length}</span>${kn?`<span class="bdknb">✓ Đã thuộc</span>`:""}<b class="han">${esc(v[0])}</b><small class="note">Chạm để lật thẻ</small></div>
+  <div class="bdfb"><b class="han">${esc(v[0])}</b><p class="py">${esc(v[1])}</p><p class="bdfvi">${esc(v[2])}</p>${s?`<p class="bdex han">${bdHL(s,v[0])}</p>`:""}</div>
+ </div></div>
+ <div class="row bdfcb"><button class="ghost" data-bd="ci|-1" ${BD.ci?"":"disabled"}>←</button><button class="spk" data-say="${esc(v[0])}" aria-label="Nghe">🔊</button><button class="ghost bdno" data-bd="kn|0">😕 Chưa thuộc</button><button class="btn bdyes" data-bd="kn|1">😄 Đã thuộc</button><button class="ghost" data-bd="ci|1" ${BD.ci<V.length-1?"":"disabled"}>→</button></div>
+ <div class="row" style="justify-content:center;gap:8px"><button class="ghost" data-bd="shuf">🔀 Trộn thẻ</button><button class="ghost" data-bd="weak">🎯 Chỉ ôn từ chưa thuộc</button></div></div>`}
+function bdGram(a){const G=a.gram;BD.gi=Math.max(0,Math.min(BD.gi,G.length-1));const g=G[BD.gi];
+ return `<div class="gchips bdgc">${G.map((x,k)=>`<button class="gchip ${k==BD.gi?"on":""}" data-bd="gi|${k}"><span class="n">${k+1}</span><span class="han">${esc(x[0])}</span></button>`).join("")}</div>
+ <div class="card bdg"><div class="bdgh"><span class="chip">${BD.gi+1}/${G.length}</span><b class="han">${esc(g[0])}</b></div><p>${esc(g[1])}</p>
+ ${g[2]?`<div class="bdgx"><small>📰 Trong bài</small><p class="han" data-bd="find2|${esc(g[2].slice(0,12))}">${esc(g[2])}</p></div>`:""}
+ ${g[3]?`<div class="bdgx"><small>✏️ Ví dụ thêm</small><p class="han">${esc(g[3])} <button class="spk" data-say="${esc(g[3])}" aria-label="Nghe">🔊</button></p>${g[4]?`<p class="note">${esc(g[4])}</p>`:""}</div>`:""}
+ <div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" data-bd="gi|${BD.gi-1}" ${BD.gi?"":"disabled"}>← Trước</button><button class="btn" data-bd="gi|${BD.gi+1}" ${BD.gi<G.length-1?"":"disabled"}>Tiếp →</button></div></div>`}
 // ---- bảng tra từ
 function bdPop(w,el,sent){const a=bdA();bdClose();if(!w||!/[\u3400-\u9fff]/.test(w))return;
  const av=a&&a.vocab.find(v=>v[0]==w),ix=bdIndex().get(w),sv=BDST.saved[w];
@@ -2936,19 +2972,27 @@ document.addEventListener("click",e=>{
  const w=e.target.closest(".bdart .bw");if(w&&!getSelection().toString()){e.preventDefault();document.querySelectorAll(".bw.sel").forEach(x=>x.classList.remove("sel"));bdPop(w.textContent,w,bdSentOf(w));w.classList.add("sel");return}
  const t=e.target.closest("[data-bd]");if(!t){if(!e.target.closest("#bdpop"))bdClose();return}
  const [k,v,x,y]=t.dataset.bd.split("|");
- if(k=="open"){BD.id=v;BD.tab="v";bdClose();rerender();window.scrollTo(0,0);return}
+ if(k=="open"){BD.id=v;BD.view="read";BD.ci=0;BD.gi=0;BD.flip=0;bdClose();rerender();window.scrollTo(0,0);return}
  if(k=="back"){BD.id=null;bdClose();rerender();window.scrollTo(0,0);return}
  if(k=="sec"){BD.sec=v;BD.list="all";rerender();return}
  if(k=="saved"){BD.list=BD.list=="saved"?"all":"saved";rerender();return}
  if(k=="unsave"){delete BDST.saved[v];bdSave();rerender();return}
  if(k=="close"){bdClose();return}
- if(k=="tab"){BD.tab=v;$("#bdlist").innerHTML=bdTab(bdA());document.querySelectorAll(".bdtabs button").forEach(b=>b.classList.toggle("on",b.dataset.bd=="tab|"+v));return}
+ if(k=="view"){BD.view=v;BD.flip=0;bdClose();rerender();window.scrollTo(0,0);return}
+ if(k=="vm"){BD.vm=v;BD.flip=0;rerender();return}
+ if(k=="flip"){BD.flip=!BD.flip;t.classList.toggle("flip",!!BD.flip);return}
+ if(k=="ci"){BD.ci+=+v;BD.flip=0;rerender();return}
+ if(k=="kn"){const a=bdA(),w=a.vocab[BD.ci][0],K=BDST.known=BDST.known||{};if(+v)K[a.id+"|"+w]=1;else delete K[a.id+"|"+w];bdSave();if(BD.ci<a.vocab.length-1)BD.ci++;else toast(`Hết thẻ! Đã thuộc ${a.vocab.filter(x=>K[a.id+"|"+x[0]]).length}/${a.vocab.length} từ`);BD.flip=0;rerender();return}
+ if(k=="shuf"){const a=bdA();for(let i=a.vocab.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a.vocab[i],a.vocab[j]]=[a.vocab[j],a.vocab[i]]}BD.ci=0;BD.flip=0;rerender();return}
+ if(k=="weak"){const a=bdA(),K=BDST.known||{},w=a.vocab.filter(x=>!K[a.id+"|"+x[0]]),kn=a.vocab.filter(x=>K[a.id+"|"+x[0]]);if(!w.length){toast("Bạn đã thuộc hết từ của bài này 🎉");return}a.vocab.splice(0,a.vocab.length,...w,...kn);BD.ci=0;BD.flip=0;rerender();toast(`Ôn ${w.length} từ chưa thuộc trước`);return}
+ if(k=="gi"){BD.gi=+v;rerender();return}
+ if(k=="find2"){BD.view="read";rerender();setTimeout(()=>{const p=[...document.querySelectorAll(".bdbody p,.bdbody h3")].find(n=>n.textContent.includes(v));if(p){p.scrollIntoView({block:"center",behavior:"smooth"});p.classList.add("flash");setTimeout(()=>p.classList.remove("flash"),1800)}},60);return}
  if(k=="fs"){BDST.fs=Math.max(15,Math.min(26,(BDST.fs||19)+2*+v));bdSave();const ar=$(".bdart");if(ar)ar.style.setProperty("--bfs",BDST.fs+"px");return}
  if(k=="read"){if(BDST.read[v])delete BDST.read[v];else{BDST.read[v]=1;toast("Đã đọc xong bài này 🎉")}bdSave();t.classList.toggle("on",!!BDST.read[v]);t.textContent=BDST.read[v]?"✓ Đã đọc xong":"Đánh dấu đã đọc";return}
  if(k=="save"){if(BDST.saved[v])delete BDST.saved[v];else BDST.saved[v]={p:x,vi:y};bdSave();t.classList.toggle("on",!!BDST.saved[v]);t.textContent=BDST.saved[v]?"★":"☆";return}
  if(k=="psave"){const p=$("#bdpop");if(BDST.saved[v])delete BDST.saved[v];else BDST.saved[v]={p:($("#bdpy")||{}).textContent||"",vi:($("#bdvi")||{}).textContent||""};bdSave();t.classList.toggle("on",!!BDST.saved[v]);t.textContent=BDST.saved[v]?"★ Đã lưu":"☆ Lưu từ";if(BDST.saved[v])toast("Đã lưu vào ⭐ Từ đã lưu");return}
  if(k=="tsent"){const p=$("#bdpop"),s=p&&p.dataset.s;if(!s)return;t.disabled=true;t.textContent="Đang dịch…";bdTrans(s).then(r=>{const e=$("#bdsn");if(e)e.insertAdjacentHTML("afterend",`<p class="bdsv2">${esc(r)}</p>`);t.remove()}).catch(()=>{t.textContent="Không dịch được"});return}
- if(k=="find"){const ws=[...document.querySelectorAll(".bdbody .bw.bv")].filter(n=>n.textContent==v);const n=ws[0];if(n){n.scrollIntoView({block:"center",behavior:"smooth"});n.classList.add("flash");setTimeout(()=>n.classList.remove("flash"),1800)}return}
+ if(k=="find"){if(BD.view!="read"){BD.view="read";rerender()}const ws=[...document.querySelectorAll(".bdbody .bw.bv")].filter(n=>n.textContent==v);const n=ws[0];if(n){n.scrollIntoView({block:"center",behavior:"smooth"});n.classList.add("flash");setTimeout(()=>n.classList.remove("flash"),1800)}return}
 });
 // bôi đen một cụm chữ trong bài để tra
 document.addEventListener("mouseup",e=>{if(!e.target.closest||!e.target.closest(".bdart"))return;setTimeout(()=>{const s=getSelection(),t=(s.toString()||"").replace(/\s/g,"");if(t.length<2||t.length>12||!/^[\u3400-\u9fff]+$/.test(t))return;const r=s.getRangeAt(0).getBoundingClientRect();bdPop(t,{getBoundingClientRect:()=>r},"")},10)});
