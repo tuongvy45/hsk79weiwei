@@ -404,7 +404,7 @@ mark.okw{background:color-mix(in srgb,#3a9a5b 25%,transparent);border-radius:4px
 #lndc{width:100%;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);margin-bottom:8px}
 .lntools{gap:14px;margin-bottom:8px;font-weight:800}.lntrans{padding:6px 10px!important;max-height:62vh;overflow:auto}.lnseg{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 4px;border-bottom:1px dashed var(--line);border-radius:8px}.lnseg:last-child{border-bottom:0}.lnseg.cur{background:var(--pri-soft)}.lnseg p{margin:0}.lnseg .han{font-size:19px;line-height:1.6}
 .lntime{font:inherit;font-size:12px;font-weight:800;border:0;background:var(--mint);color:var(--pri);border-radius:8px;padding:3px 7px;cursor:pointer;height:fit-content}.lnpy{color:var(--mute);font-size:13px}.lnvi{color:var(--mute);font-size:14px}
-.lnsh{display:flex;flex-direction:column;gap:4px}.lnsh button{padding:4px 8px;min-width:40px}.recing{border-color:#d0543f!important;color:#d0543f!important;animation:lnblink 1s infinite}@keyframes lnblink{50%{opacity:.5}}
+.lnsh{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.lnsh button{padding:5px 10px;font-size:14px}.lnseg.lnshrow{grid-template-columns:1fr;gap:0;padding:10px 4px}.lnstt{margin:8px 0 2px!important;padding:6px 10px;border-radius:10px;background:var(--pri-soft)}.lnstt .dcdiff{margin:4px 0 2px;font-size:19px}p.lnstt{font-size:18px}.lnadjw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 8px}.lnadj{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;font-weight:800;color:var(--ink-mute,#667)}.lnseg .lnadj{margin-top:4px}.lnadj>span{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px}.lnadj button{font:inherit;font-size:14px;min-width:26px;height:24px;border:0;border-radius:999px;background:var(--pri-soft);color:var(--ink);cursor:pointer}.lnadj b{font-variant-numeric:tabular-nums;min-width:46px;text-align:center}.lnexp{width:100%;margin-top:8px;font-family:ui-monospace,monospace;font-size:13px}.recing{border-color:#d0543f!important;color:#d0543f!important;animation:lnblink 1s infinite}@keyframes lnblink{50%{opacity:.5}}
 .lnvoc{width:100%;border-collapse:collapse}.lnvoc td{padding:6px 8px;border-bottom:1px dashed var(--line);vertical-align:middle}.lnvoc td.han{font-size:19px}
 @media(max-width:700px){.lnsent{font-size:19px}.lncover{font-size:11px}.lnctl{gap:5px}.lnctl>button{padding:4px 10px;min-height:32px;font-size:13px}.lnrate,.lnoff{font-size:12px}.lnrate button,.lnoff button{padding:2px 7px;font-size:12px}.lnplayer{padding:8px!important}.lnparts{grid-template-columns:1fr;gap:6px}.lnpart{padding:6px 12px}.lnpart small{display:none}.lnstep{padding:6px 10px;font-size:14px}}
 </style>
@@ -2608,7 +2608,12 @@ LNS.push({"id": "ln1", "yt": "Ky9QbBs_Ymg", "end": 1010.5, "title": "1850年以�
 const LNST=xLoad("luyennghe.v1",{});const lnSave=()=>xSave("luyennghe.v1",LNST);
 let LN={id:null,part:0,step:"q",mode:"cz",ci:0,di:0,cover:1,rate:1,loop:0,tr:1,py:0,cur:-1};
 const lnL=()=>LNS.find(x=>x.id==LN.id);
-const lnS=()=>{const o=LNST[LN.id]=LNST[LN.id]||{};o.q=o.q||{};o.cz=o.cz||{};o.dc=o.dc||{};o.off=o.off||0;return o};
+const lnS=()=>{const o=LNST[LN.id]=LNST[LN.id]||{};o.q=o.q||{};o.cz=o.cz||{};o.dc=o.dc||{};o.off=o.off||0;o.tm=o.tm||{};return o};
+// thời gian từng câu: gốc + phần người học tự chỉnh (o.tm[i]=[lệch đầu, lệch cuối])
+const lnD=i=>(lnS().tm[i]||[0,0]);
+const lnA=(L,i)=>L.segs[i][0]+lnD(i)[0];
+const lnB=(L,i)=>{const s=L.segs[i];return (s[4]!=null?s[4]:(i+1<L.segs.length?L.segs[i+1][0]+.4:L.end))+lnD(i)[1]};
+const lnT1=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+(s-m*60).toFixed(1).padStart(4,"0")};
 const lnRange=(L,p)=>{const a=L.parts[p][2],b=p+1<L.parts.length?L.parts[p+1][2]:L.segs.length;return [a,b]};
 const lnT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 // ---- YouTube player (giữ nguyên khi chỉ vẽ lại phần thân bài)
@@ -2620,13 +2625,14 @@ function lnMake(){const L=lnL(),el=$("#lnyt");if(!L||!el)return;LNready=0;
  lnApi(()=>{if(!$("#lnyt"))return;try{LNP=new YT.Player("lnyt",{videoId:L.yt,playerVars:{rel:0,modestbranding:1,playsinline:1,cc_load_policy:0,iv_load_policy:3,start:Math.floor(L.segs[0][0])},
   events:{onReady:()=>{LNready=1;try{LNP.setPlaybackRate(LN.rate)}catch(e){}},onError:()=>lnFail()}})}catch(e){lnFail()}});
  clearInterval(LNtimer);LNtimer=setInterval(lnTick,120)}
-function lnTick(){if(!LNP||!LNready||!$("#lnwrap")){if(!$("#lnwrap"))clearInterval(LNtimer);return}
+function lnTick(){if(!$("#lnwrap")){clearInterval(LNtimer);lnMicOff();if(LNaud){LNaud.pause();LNaud=null;LNaudI=-1}return}if(!LNP||!LNready)return;
  let t;try{t=LNP.getCurrentTime()}catch(e){return}
  if(LNstop!=null&&t>=LNstop-.08){if(LN.loop){LNP.seekTo(LNstart,true)}else{LNP.pauseVideo();LNstop=null}}
- const L=lnL(),off=lnS().off;let k=-1;for(let i=0;i<L.segs.length;i++){if(L.segs[i][0]+off<=t+.05)k=i;else break}
+ const L=lnL(),off=lnS().off;let k=-1;for(let i=0;i<L.segs.length;i++){if(lnA(L,i)+off<=t+.05)k=i;else break}
  if(k!=LN.cur){LN.cur=k;document.querySelectorAll(".lnseg.cur").forEach(x=>x.classList.remove("cur"));const r=document.querySelector(`.lnseg[data-i="${k}"]`);if(r){r.classList.add("cur");if(LN.step=="t"&&LNP.getPlayerState&&LNP.getPlayerState()==1){const y=r.getBoundingClientRect();if(y.top<120||y.bottom>innerHeight-60)r.scrollIntoView({block:"center",behavior:"smooth"})}}}}
 function lnPlay(i,j){const L=lnL(),off=lnS().off;if(!LNP||!LNready){toast("Video đang tải, thử lại sau một giây nhé");return}
- j=j==null?i+1:j;const e=L.segs[j-1][4],a=L.segs[i][0]+off,b=(e!=null?e:(j<L.segs.length?L.segs[j][0]:L.end))+off;LNstart=Math.max(0,a-.15);LNstop=b+(e!=null?.25:(j==i+1?.6:.3));
+ j=j==null?i+1:j;lnSpan(lnA(L,i)+off-.1,lnB(L,j-1)+off+.2)}
+function lnSpan(a,b){if(!LNP||!LNready)return;LNstart=Math.max(0,a);LNstop=b;
  try{hardStop()}catch(e){}LNP.seekTo(LNstart,true);LNP.playVideo()}
 function lnToggle(){if(!LNP||!LNready)return;const s=LNP.getPlayerState();if(s==1)LNP.pauseVideo();else{LNstop=null;LNP.playVideo()}}
 // ---- danh sách bài
@@ -2647,29 +2653,51 @@ function lnBody(){const L=lnL(),o=lnS(),[a,b]=lnRange(L,LN.part),P=L.parts[LN.pa
   const mt=`<div class="tabs2 lnmode"><button class="${LN.mode=="cz"?"on":""}" data-ln="mode|cz">✏️ Điền từ còn thiếu (${CZ.length})</button><button class="${LN.mode=="dc"?"on":""}" data-ln="mode|dc">🎧 Chép cả câu (${b-a})</button></div>`;
   if(LN.mode=="cz"){if(!CZ.length)h=mt+`<div class="card empty">Phần này chưa có câu điền từ.</div>`;else{LN.ci=Math.min(LN.ci,CZ.length-1);const [i,w]=CZ[LN.ci],s=L.segs[i],r=o.cz[i];
    const parts=s[1].split(w);const shown=r?s[1].replace(w,`<mark class="${r.ok?"okw":"badw"}">${esc(w)}</mark>`):esc(parts[0])+`<input id="lncz" class="lncz han" size="${Math.max(3,w.length*2)}" autocomplete="off" placeholder="${"＿".repeat(w.length)}">`+esc(parts.slice(1).join(w));
-   h=mt+`<div class="card lnitem"><div class="row" style="justify-content:space-between"><span class="chip">Câu ${LN.ci+1}/${CZ.length} · ${lnT(s[0])}</span><span class="note">Đúng ${CZ.filter(c=>(o.cz[c[0]]||{}).ok).length}/${CZ.length}</span></div>
-   <div class="row lnplay"><button class="btn" data-ln="seg|${i}">▶ Nghe câu</button><button class="ghost" data-ln="slow|${i}">🐢 Nghe chậm</button><button class="ghost" data-ln="ctx|${i}">⏮ Nghe cả câu trước</button></div>
+   h=mt+`<div class="card lnitem"><div class="row" style="justify-content:space-between"><span class="chip">Câu ${LN.ci+1}/${CZ.length} · ${lnT(lnA(L,i))}</span><span class="note">Đúng ${CZ.filter(c=>(o.cz[c[0]]||{}).ok).length}/${CZ.length}</span></div>
+   <div class="row lnplay"><button class="btn" data-ln="seg|${i}">▶ Nghe câu</button><button class="ghost" data-ln="slow|${i}">🐢 Nghe chậm</button><button class="ghost" data-ln="ctx|${i}">⏮ Nghe cả câu trước</button></div><div class="lnadjw"><span class="note">⏱ Câu bị cắt lệch?</span>${lnAdj(L,i)}</div>
    <p class="lnsent han">${shown}</p>${r?`<p class="note">${r.ok?"✅ Chính xác!":`❌ Bạn điền “${esc(r.a)}”. Đáp án: <b class="han">${esc(w)}</b>`}<br>${esc(s[2])}</p>`:`<div class="row"><button class="btn" data-ln="czchk|${i}">Kiểm tra</button><button class="ghost" data-ln="czhint|${i}">💡 Gợi ý chữ đầu</button><span id="lnhint" class="note"></span></div>`}
    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="ghost" data-ln="ci|-1" ${LN.ci?"":"disabled"}>← Câu trước</button>${r?`<button class="ghost" data-ln="czre|${i}">↺ Làm lại câu này</button>`:""}<button class="btn" data-ln="ci|1" ${LN.ci<CZ.length-1?"":"disabled"}>Câu sau →</button></div></div>`}}
   else{LN.di=Math.max(a,Math.min(LN.di,b-1));const i=LN.di,s=L.segs[i],r=o.dc[i],res=r?dcDiff(s[1],r.a):null;
-   h=mt+`<div class="card lnitem"><div class="row" style="justify-content:space-between"><span class="chip">Câu ${i-a+1}/${b-a} · ${lnT(s[0])}</span><span class="note">Đã chép ${Object.keys(o.dc).filter(k=>k>=a&&k<b).length}/${b-a}</span></div>
-   <div class="row lnplay"><button class="btn" data-ln="seg|${i}">▶ Nghe câu</button><button class="ghost" data-ln="slow|${i}">🐢 Nghe chậm</button><button class="ghost ${LN.loop?"on":""}" data-ln="loop">🔁 Lặp câu ${LN.loop?"(bật)":""}</button></div>
-   ${res?`<div class="dcres han">${res.out.map(([k,c])=>`<span class="${k}">${esc(c)}</span>`).join("")}</div><p class="note">Đúng ${res.acc}% · Câu gốc: <span class="han">${esc(s[1])}</span><br>${esc(s[2])}</p><button class="ghost" data-ln="dcre|${i}">↺ Chép lại</button>`
+   h=mt+`<div class="card lnitem"><div class="row" style="justify-content:space-between"><span class="chip">Câu ${i-a+1}/${b-a} · ${lnT(lnA(L,i))}</span><span class="note">Đã chép ${Object.keys(o.dc).filter(k=>k>=a&&k<b).length}/${b-a}</span></div>
+   <div class="row lnplay"><button class="btn" data-ln="seg|${i}">▶ Nghe câu</button><button class="ghost" data-ln="slow|${i}">🐢 Nghe chậm</button><button class="ghost ${LN.loop?"on":""}" data-ln="loop">🔁 Lặp câu ${LN.loop?"(bật)":""}</button></div><div class="lnadjw"><span class="note">⏱ Câu bị cắt lệch?</span>${lnAdj(L,i)}</div>
+   ${res?`${dcDiffHTML(res)}<p class="note">Đúng ${res.acc}% · Câu gốc: <span class="han">${esc(s[1])}</span><br>${esc(s[2])}</p><button class="ghost" data-ln="dcre|${i}">↺ Chép lại</button>`
    :`<textarea id="lndc" class="han" rows="3" placeholder="Nghe rồi gõ lại cả câu bằng chữ Hán… (không cần dấu câu)"></textarea><div class="row"><button class="btn" data-ln="dcchk|${i}">Kiểm tra</button></div>`}
    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="ghost" data-ln="di|-1" ${i>a?"":"disabled"}>← Câu trước</button><button class="btn" data-ln="di|1" ${i<b-1?"":"disabled"}>Câu sau →</button></div></div>`}}
- else if(LN.step=="t"){h=`<div class="row lntools"><label><input type="checkbox" data-ln="py" ${LN.py?"checked":""}> Pinyin</label><label><input type="checkbox" data-ln="tr" ${LN.tr?"checked":""}> Bản dịch</label><span class="note">Bấm mốc thời gian để nghe từ câu đó.</span></div>`+
-  `<div class="card lntrans">${L.segs.slice(a,b).map((s,k)=>{const i=a+k;return `<div class="lnseg ${i==LN.cur?"cur":""}" data-i="${i}"><button class="lntime" data-ln="from|${i}">${lnT(s[0])}</button><div><p class="han">${esc(s[1])}</p>${LN.py?`<p class="lnpy">${esc(s[3]||"")}</p>`:""}${LN.tr?`<p class="lnvi">${esc(s[2])}</p>`:""}</div></div>`}).join("")}</div>`}
- else if(LN.step=="sh"){h=`<div class="card lninfo"><b>Bước 4 · Nhại theo (shadowing)</b><p>Nghe một câu, bấm 🎙 rồi đọc theo đúng nhịp và ngữ điệu, bấm lần nữa để dừng, sau đó nghe lại giọng mình so với bản gốc. Nên chọn câu ngắn trước.</p></div>`+
-  `<div class="card lntrans">${L.segs.slice(a,b).map((s,k)=>{const i=a+k,rec=LNREC[i];return `<div class="lnseg" data-i="${i}"><div class="lnsh"><button class="ghost" data-ln="seg|${i}" title="Nghe câu gốc">▶</button><button class="ghost ${LNRECing==i?"recing":""}" data-ln="rec|${i}" title="Ghi âm">${LNRECing==i?"⏹":"🎙"}</button>${rec?`<button class="ghost" data-ln="mine|${i}" title="Nghe giọng mình">🔉</button>`:""}</div><div><p class="han">${esc(s[1])}</p><p class="lnvi">${esc(s[2])}</p></div></div>`}).join("")}</div>`}
+ else if(LN.step=="t"){h=`<div class="row lntools"><label><input type="checkbox" data-ln="py" ${LN.py?"checked":""}> Pinyin</label><label><input type="checkbox" data-ln="tr" ${LN.tr?"checked":""}> Bản dịch</label><label><input type="checkbox" data-ln="adj" ${LN.adj?"checked":""}> ⏱ Chỉnh thời gian câu</label><span class="note">Bấm mốc thời gian để nghe từ câu đó.</span></div>`+
+  (LN.adj?`<div class="card lninfo"><p>Bấm − / + để dời <b>đầu câu</b> hoặc <b>cuối câu</b> 0,2 giây; video tự phát đoạn vừa chỉnh để bạn nghe thử. Chỉnh sửa được lưu vào máy và đồng bộ theo tài khoản, dùng cho mọi bước của bài. Đã chỉnh ${Object.keys(o.tm).length} câu.</p><div class="row"><button class="ghost" data-ln="tmexp">📋 Sao chép bảng thời gian</button>${Object.keys(o.tm).length?`<button class="ghost" data-ln="tmall">↺ Bỏ hết chỉnh sửa</button>`:""}</div>${LN.exp?`<textarea class="lnexp" rows="4" readonly>${L.segs.map((_,i)=>`${i+1}|${lnA(L,i).toFixed(1)}|${lnB(L,i).toFixed(1)}`).join("\n")}</textarea>`:""}</div>`:"")+
+  `<div class="card lntrans">${L.segs.slice(a,b).map((s,k)=>{const i=a+k;return `<div class="lnseg ${i==LN.cur?"cur":""}" data-i="${i}"><button class="lntime" data-ln="from|${i}">${lnT(lnA(L,i))}</button><div><p class="han">${esc(s[1])}</p>${LN.py?`<p class="lnpy">${esc(s[3]||"")}</p>`:""}${LN.tr?`<p class="lnvi">${esc(s[2])}</p>`:""}${LN.adj?lnAdj(L,i):""}</div></div>`}).join("")}</div>`}
+ else if(LN.step=="sh"){h=`<div class="card lninfo"><b>Bước 4 · Nhại theo (shadowing)</b><p>Nghe câu gốc, bấm <b>🎙 Ghi âm</b> và chờ nút chuyển sang <b style="color:#d0543f">● Đang ghi</b> rồi mới đọc theo, đọc xong bấm lại để dừng. Máy sẽ chép lại lời bạn nói và so với câu gốc, sau đó bạn nghe lại giọng mình.</p>${SR?"":`<p class="note">Trình duyệt này chưa hỗ trợ chuyển giọng nói thành chữ, bạn vẫn ghi âm và nghe lại được. Dùng Chrome hoặc Safari bản mới để có tính năng này.</p>`}</div>`+
+  `<div class="card lntrans">${L.segs.slice(a,b).map((s,k)=>{const i=a+k,rec=LNREC[i],st=LNSTT[i],me=LNRECing==i,pl=LNaudI==i&&LNaud;
+   let tx="";if(st&&st.err)tx=`<p class="note">${esc(st.err)}</p>`;else if(st&&me)tx=`<p class="lnstt han" id="lnstt${i}">🗣 ${esc(st.t||"…")}</p>`;else if(st&&st.t){const r=dcDiff(s[1],st.t);tx=`<div class="lnstt"><span class="note">🗣 Máy nghe được · khớp <b>${r.acc}%</b></span>${dcDiffHTML(r)}<small class="note">Xanh = đúng · cam = máy không nghe thấy chữ này · đỏ = máy nghe ra chữ khác</small></div>`}else if(st&&!me)tx=`<p class="note">🗣 Máy chưa nghe rõ lời, bạn thử nói to và gần micro hơn nhé.</p>`;
+   return `<div class="lnseg lnshrow" data-i="${i}"><div><p class="han">${esc(s[1])}</p><p class="lnvi">${esc(s[2])}</p></div>
+   <div class="lnsh"><button class="ghost" data-ln="seg|${i}">▶ Câu gốc</button><button class="ghost ${me?"recing":""}" data-ln="rec|${i}" ${LNRECing>=0&&!me?"disabled":""}>${me?(LNprep?"⏳ Đang mở micro…":"● Đang ghi · bấm để dừng"):(rec?"🎙 Ghi lại":"🎙 Ghi âm")}</button>${rec&&!me?`<button class="ghost ${pl?"on":""}" data-ln="mine|${i}">${pl?(LNaud.paused?"▶ Nghe tiếp":"⏸ Dừng"):"🔉 Nghe giọng mình"}</button>${pl?`<button class="ghost" data-ln="mine0|${i}" title="Nghe lại từ đầu">↺</button>`:""}`:""}</div>${tx}</div>`}).join("")}</div>`}
  else{h=`<div class="card"><table class="lnvoc">${L.vocab.map(v=>`<tr><td><button class="spk" data-say="${esc(v[0].split(" / ")[0])}" aria-label="Nghe">🔊</button></td><td class="han"><b>${esc(v[0])}</b></td><td class="lnpy">${esc(v[1])}</td><td>${esc(v[2])}</td></tr>`).join("")}</table></div>`}
  return head+h}
-let LNREC={},LNRECing=-1,LNmr=null;
-function lnRec(i){if(LNRECing==i&&LNmr){LNmr.stop();return}
+let LNREC={},LNRECing=-1,LNmr=null,LNprep=0,LNstream=null,LNSTT={},LNsr=null,LNaud=null,LNaudI=-1;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// giữ micro mở trong lúc luyện để lần ghi sau bắt đầu ngay, tắt khi rời trang/bước
+function lnMic(){return LNstream&&LNstream.active?Promise.resolve(LNstream):navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(st=>LNstream=st)}
+function lnMicOff(){if(LNmr&&LNmr.state!="inactive")try{LNmr.stop()}catch(_){}if(LNstream){LNstream.getTracks().forEach(t=>t.stop());LNstream=null}lnSttStop()}
+function lnSttStart(i){LNSTT[i]=null;if(!SR)return;try{const r=new SR();r.lang="zh-CN";r.continuous=true;r.interimResults=true;
+ r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;LNSTT[i]={t};const el=document.getElementById("lnstt"+i);if(el)el.textContent="🗣 "+t};
+ r.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error))LNSTT[i]={err:"Trình duyệt chưa cho phép chuyển giọng nói thành chữ."};else if(e.error=="network")LNSTT[i]={err:"Không kết nối được dịch vụ nhận dạng giọng nói (cần mạng)."}};
+ r.onend=()=>{if(LNsr===r)LNsr=null;if(!LNSTT[i])LNSTT[i]={t:""};if(LNRECing!=i)lnUpd()};LNSTT[i]={t:""};r.start();LNsr=r}catch(e){}}
+function lnSttStop(){if(LNsr){try{LNsr.stop()}catch(_){}}}
+function lnAudStop(){if(LNaud){LNaud.onpause=LNaud.onplay=LNaud.onended=null;LNaud.pause();LNaud=null;LNaudI=-1}}
+function lnRec(i){if(LNRECing==i){if(LNmr&&LNmr.state!="inactive")LNmr.stop();lnSttStop();return}
+ if(LNRECing>=0)return;
  if(!navigator.mediaDevices||!window.MediaRecorder){toast("Trình duyệt này không hỗ trợ ghi âm");return}
- navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{const ch=[];LNmr=new MediaRecorder(st);LNmr.ondataavailable=e=>ch.push(e.data);
-  LNmr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(LNREC[i])URL.revokeObjectURL(LNREC[i]);LNREC[i]=URL.createObjectURL(new Blob(ch,{type:LNmr.mimeType||"audio/webm"}));LNRECing=-1;LNmr=null;lnUpd()};
-  try{LNP&&LNP.pauseVideo()}catch(e){}LNmr.start();LNRECing=i;lnUpd()}).catch(()=>toast("Chưa được phép dùng micro. Hãy cho phép micro trong trình duyệt nhé"))}
-function lnUpd(){const b=$("#lnbody");if(b){b.innerHTML=lnBody();const f=$("#lncz")||$("#lndc");if(f)f.focus({preventScroll:true})}}
+ try{LNP&&LNP.pauseVideo()}catch(e){}lnAudStop();LNRECing=i;LNprep=1;lnUpd();
+ lnMic().then(st=>{const ch=[];const mr=new MediaRecorder(st);LNmr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstart=()=>{setTimeout(()=>{if(LNRECing==i){LNprep=0;lnUpd()}},150)};
+  mr.onstop=()=>{if(ch.length){if(LNREC[i])URL.revokeObjectURL(LNREC[i]);LNREC[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||"audio/webm"}))}LNRECing=-1;LNprep=0;LNmr=null;setTimeout(lnUpd,350)};
+  lnSttStart(i);mr.start(200)}).catch(()=>{LNRECing=-1;LNprep=0;lnUpd();toast("Chưa được phép dùng micro. Hãy cho phép micro trong trình duyệt nhé")})}
+function lnMine(i,restart){try{LNP&&LNP.pauseVideo()}catch(_){}
+ if(LNaudI==i&&LNaud){if(restart){LNaud.currentTime=0;LNaud.play()}else if(LNaud.paused)LNaud.play();else LNaud.pause();return}
+ lnAudStop();const a=new Audio(LNREC[i]);LNaud=a;LNaudI=i;a.onplay=a.onpause=()=>lnUpd();a.onended=()=>{lnAudStop();lnUpd()};a.play().catch(()=>{})}
+function lnAdj(L,i){const d=lnD(i),ch=d[0]||d[1];return `<span class="lnadj"><span>Đầu <button data-ln="tm|${i}|0|-0.2" title="Sớm hơn">−</button><b>${lnT1(lnA(L,i))}</b><button data-ln="tm|${i}|0|0.2" title="Muộn hơn">+</button></span><span>Cuối <button data-ln="tm|${i}|1|-0.2" title="Sớm hơn">−</button><b>${lnT1(lnB(L,i))}</b><button data-ln="tm|${i}|1|0.2" title="Muộn hơn">+</button></span>${ch?`<button data-ln="tmre|${i}" title="Về thời gian gốc">↺</button>`:""}</span>`}
+function lnUpd(){const b=$("#lnbody");if(!b)return;const keep={};["lncz","lndc"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});const tr=$(".lntrans"),sc=tr?tr.scrollTop:0,ae=document.activeElement&&document.activeElement.id;
+ b.innerHTML=lnBody();Object.keys(keep).forEach(id=>{const e=document.getElementById(id);if(e)e.value=keep[id]});const t2=$(".lntrans");if(t2)t2.scrollTop=sc;const f=$("#lncz")||$("#lndc");if(f&&(!ae||ae==f.id))f.focus({preventScroll:true})}
 VIEWS.listen=()=>{const L=lnL();if(!L)return lnList();const o=lnS();
  return `<div class="phead"><div><h1 class="han">${esc(L.title)}</h1><p class="sub">${esc(L.vi)} · ${esc(L.src)} · ${esc(L.level)}</p><button class="ghost" data-ln="back">← Danh sách bài nghe</button></div></div>
  <div class="card lnplayer" id="lnwrap"><div class="lnv"><div id="lnyt"></div>${LN.cover?`<button class="lncover" data-ln="cover">Phụ đề trong video đang được che · bấm để mở</button>`:""}</div>
@@ -2679,10 +2707,10 @@ VIEWS.listen=()=>{const L=lnL();if(!L)return lnList();const o=lnS();
 AFTER.listen=()=>{if(lnL())lnMake()};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-ln]");if(!t||t.tagName=="INPUT")return;const [k,v,w]=t.dataset.ln.split("|"),L=lnL(),o=L?lnS():null;
  if(k=="open"){Object.assign(LN,{id:v,part:0,step:"q",ci:0,di:0,cur:-1});rerender();window.scrollTo(0,0);return}
- if(k=="back"){LN.id=null;try{LNP&&LNP.destroy()}catch(_){}LNP=null;rerender();return}
+ if(k=="back"){lnMicOff();lnAudStop();LN.id=null;try{LNP&&LNP.destroy()}catch(_){}LNP=null;rerender();return}
  if(!L)return;
  if(k=="part"){LN.part=+v;LN.ci=0;LN.di=lnRange(L,+v)[0];lnUpd();document.querySelectorAll(".lnpart").forEach((b,i)=>b.classList.toggle("on",i==+v));return}
- if(k=="step"){LN.step=v;lnUpd();return}
+ if(k=="step"){if(v!="sh"){lnMicOff();lnAudStop()}LN.step=v;lnUpd();return}
  if(k=="mode"){LN.mode=v;lnUpd();return}
  if(k=="playpart"){const [a,b]=lnRange(L,LN.part);LN.loop=0;lnPlay(a,b);return}
  if(k=="ans"){o.q[v]=+w;lnSave();lnUpd();return}
@@ -2690,7 +2718,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-ln]");if(!
  if(k=="seg"){lnPlay(+v);return}
  if(k=="slow"){if(LNP&&LNready){LNP.setPlaybackRate(.75);lnPlay(+v);const r=LN.rate;setTimeout(()=>{const f=()=>{if(LNstop==null){try{LNP.setPlaybackRate(r)}catch(_){}}else setTimeout(f,300)};f()},500)}return}
  if(k=="ctx"){lnPlay(Math.max(0,+v-1),+v+1);return}
- if(k=="from"){LN.loop=0;LNstop=null;if(LNP&&LNready){LNP.seekTo(Math.max(0,L.segs[+v][0]+o.off-.15),true);LNP.playVideo()}return}
+ if(k=="from"){LN.loop=0;LNstop=null;if(LNP&&LNready){LNP.seekTo(Math.max(0,lnA(L,+v)+o.off-.1),true);LNP.playVideo()}return}
  if(k=="ci"){LN.ci+=+v;lnUpd();return}
  if(k=="di"){LN.di+=+v;lnUpd();return}
  if(k=="czchk"){const a=(($("#lncz")||{}).value||"").replace(/\s/g,"");if(!a){toast("Bạn điền từ nghe được trước nhé");return}const w0=L.cz.find(c=>c[0]==+v)[1];o.cz[v]={a,ok:a==w0};lnSave();if(window.SFX)try{a==w0?toast("Chính xác! 🎉"):0}catch(_){}lnUpd();return}
@@ -2700,14 +2728,20 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-ln]");if(!
  if(k=="dcre"){delete o.dc[v];lnSave();lnUpd();return}
  if(k=="loop"){LN.loop=!LN.loop;lnUpd();return}
  if(k=="rec"){lnRec(+v);return}
- if(k=="mine"){try{LNP&&LNP.pauseVideo()}catch(_){}new Audio(LNREC[+v]).play();return}
+ if(k=="mine"){lnMine(+v);return}
+ if(k=="mine0"){lnMine(+v,1);return}
+ if(k=="tm"){const d=(o.tm[v]||[0,0]).slice();d[+w]=Math.round((d[+w]+ +t.dataset.ln.split("|")[3])*10)/10;if(!d[0]&&!d[1])delete o.tm[v];else o.tm[v]=d;lnSave();lnUpd();
+  const i=+v,A=lnA(L,i)+o.off,B=lnB(L,i)+o.off;try{hardStop()}catch(_){}if(+w==0)lnSpan(A-.1,Math.min(B,A+2.5)+.1);else lnSpan(Math.max(A,B-2.5),B+.2);return}
+ if(k=="tmre"){delete o.tm[v];lnSave();lnUpd();return}
+ if(k=="tmall"){if(confirm("Bỏ hết thời gian đã chỉnh của bài này?")){o.tm={};lnSave();lnUpd()}return}
+ if(k=="tmexp"){LN.exp=1;lnUpd();const ta=$(".lnexp");if(ta){ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>toast("Đã sao chép bảng thời gian"),()=>{})}catch(_){}}return}
  if(k=="pp"){lnToggle();return}
  if(k=="rate"){LN.rate=+v;try{LNP&&LNP.setPlaybackRate(+v)}catch(_){}document.querySelectorAll("[data-ln^='rate|']").forEach(b=>b.classList.toggle("on",b.dataset.ln=="rate|"+v));return}
  if(k=="cover"){LN.cover=!LN.cover;const w=$(".lnv");const c=$(".lncover");if(LN.cover&&!c)w.insertAdjacentHTML("beforeend",`<button class="lncover" data-ln="cover">Phụ đề trong video đang được che · bấm để mở</button>`);if(!LN.cover&&c)c.remove();
   document.querySelectorAll(".lnctl [data-ln=cover]").forEach(b=>{b.classList.toggle("on",!!LN.cover);b.textContent=LN.cover?"🙈 Đang che phụ đề":"👀 Che phụ đề"});return}
  if(k=="off"){o.off=Math.round((o.off+ +v)*10)/10;lnSave();const b=$(".lnoff b");if(b)b.textContent=(o.off>0?"+":"")+o.off+"s";return}
 });
-document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.ln)return;if(t.dataset.ln=="py"){LN.py=t.checked?1:0;lnUpd()}if(t.dataset.ln=="tr"){LN.tr=t.checked?1:0;lnUpd()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.ln)return;if(t.dataset.ln=="py"){LN.py=t.checked?1:0;lnUpd()}if(t.dataset.ln=="tr"){LN.tr=t.checked?1:0;lnUpd()}if(t.dataset.ln=="adj"){LN.adj=t.checked?1:0;LN.exp=0;lnUpd()}});
 document.addEventListener("keydown",e=>{if(e.key!="Enter"||e.shiftKey||e.isComposing)return;if(e.target.id=="lncz"){e.preventDefault();$("[data-ln^='czchk|']")?.click()}if(e.target.id=="lndc"){e.preventDefault();$("[data-ln^='dcchk|']")?.click()}});
 // ===== TÀI KHOẢN: ảnh đại diện + đăng nhập + đồng bộ tiến độ (máy chủ: Google Sheets + Apps Script, xem sync/Code.gs)
 const GSURL="https://script.google.com/macros/s/AKfycbxn9CMVzwk18ZeMZ8LuF2iMIixhZhCjjJIj7sl6MrMiOtMQqxTSdDfaswXzHzTR18rCvQ/exec"; // địa chỉ Web app của Google Apps Script (máy chủ đồng bộ = Google Sheets)
