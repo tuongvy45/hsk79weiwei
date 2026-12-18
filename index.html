@@ -2538,7 +2538,7 @@ VIEWS.srs=()=>{const opts=[["all","Tất cả"],...BKS.map(b=>[b[0],b[2]]),["idi
  :`<div class="card empty">${mimg("clap","big")}<br>${dAll.length?"Phần này đã ôn xong. Chọn phần khác ở ô trên nhé!":"Đã ôn xong các mục đến hạn hôm nay. Giỏi quá!"}</div>`}
  ${up.length?`<div class="card" style="margin-top:16px"><h3>Lịch ôn sắp tới</h3><ul class="log">${up.map(w=>{const dd=new Date(w.due);return `<li><span><span class="han" style="font-size:20px">${esc(w.h)}</span> <small class="note">${esc(srcName(w.src))}</small></span><small>${dd.getDate()}/${dd.getMonth()+1} ${pad(dd.getHours())}:${pad(dd.getMinutes())}</small></li>`}).join("")}</ul></div>`:""}`};
 // ===== Backup / restore
-const BKEY=/^(hocplan|ghichu|dingshi|chenggong|chengyu|tuvung|sutam|dochieu|nghechep|luyenviet|sachsheet|chude|tuvungtap1|luyennghe|baodoc)\.|^hsk\.(book|voice|fs|side|av|nick|sheet|sfx)$/;
+const BKEY=/^(hocplan|ghichu|dingshi|chenggong|chengyu|tuvung|sutam|dochieu|nghechep|luyenviet|sachsheet|chude|tuvungtap1|luyennghe|baodoc)\.|^hsk\.(book|voice|fs|side|av|nick|sheet|sfx|plmain)$/;
 function bkData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKEY.test(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:"hsk79",v:1,at:new Date().toISOString(),data})}
 let bkMsg="",bkPend=null;
 function bkHTML(){return `<div class="card" id="backup" style="margin-top:16px"><h3>💾 Sao lưu tiến độ</h3>
@@ -3205,19 +3205,21 @@ addEventListener("scroll",()=>{const p=$("#bdpop");if(p&&p.classList.contains("f
 const PLST=xLoad("hocplan.v1",{});PLST.fm=PLST.fm||{};PLST.dn=PLST.dn||{};
 const plSave=()=>xSave("hocplan.v1",PLST);
 const PLDAY=["CN","T2","T3","T4","T5","T6","T7"];
-function plNextLesson(){const b=BKS.find(x=>x[4].includes(BK));if(!b)return null;const i=b[4].indexOf(BK);return b[4].slice(i+1).find(id=>BOOKS[id])||null}
+// Bài chính để học: sách giáo trình (MAINB) đang học, không lấy bài đọc hiểu/từ vựng thêm vừa mở
+function plMain(){const ok=id=>id&&BOOKS[id]&&MAINB.some(b=>b[4].includes(id));if(ok(BK)){try{localStorage.setItem("hsk.plmain",BK)}catch(_){}return BK}let v="";try{v=localStorage.getItem("hsk.plmain")}catch(_){}return ok(v)?v:MAINB[0][4][0]}
+function plNextLesson(M){M=M||plMain();const b=BKS.find(x=>x[4].includes(M));if(!b)return null;const i=b[4].indexOf(M);return b[4].slice(i+1).find(id=>BOOKS[id])||null}
 function plBuild(){
  const now=new Date(),wd=now.getDay(),day=Math.floor(now/864e5),L=[];
  // 1. Ôn từ đến hạn
  const nDue=gDue(false).length;
  if(nDue)L.push({k:"rev",ic:"🔁",t:`Ôn ${Math.min(nDue,40)} từ đến hạn`,sub:"Ôn tập chung · ôn đúng lúc để nhớ lâu",m:10,go:{h:"srs"}});
  // 2. Bài đang học: phần còn dở đầu tiên
- const P=progress(),nm=`${META.name} · ${META.tag}`;
- if(VOCAB.length&&P.seen<VOCAB.length)L.push({k:"les",ic:"🌿",t:`Học từ mới: ${META.tag}`,sub:`${nm} · đã xem ${P.seen}/${VOCAB.length} từ`,m:20,go:{h:"vocab",book:BK},chk:{p:"v"}});
- else if(GRAMMAR.length&&P.g<GRAMMAR.length)L.push({k:"les",ic:"✨",t:`Học ngữ pháp: ${META.tag}`,sub:`${nm} · xong ${P.g}/${GRAMMAR.length} điểm`,m:20,go:{h:"grammar",book:BK},chk:{p:"g"}});
- else if(LESSON.text.length&&!S.read)L.push({k:"les",ic:"📖",t:`Đọc bài khoá: ${META.tag}`,sub:`${nm} · đọc xong bấm "Đánh dấu đã đọc xong"`,m:20,go:{h:"reading",book:BK},chk:{p:"r"}});
- else if(GX.length&&P.exDone<GX.length)L.push({k:"les",ic:"✏️",t:`Làm bài tập: ${META.tag}`,sub:`${nm} · xong ${P.exDone}/${GX.length} phần`,m:20,go:{h:"exercises",book:BK},chk:{p:"x"}});
- else{const nx=plNextLesson();if(nx)L.push({k:"les",ic:"🚀",t:`Sang bài mới: ${BOOKS[nx].META.tag}`,sub:`${BOOKS[nx].META.name} · ${BOOKS[nx].LESSON.title}`,m:20,go:{h:"vocab",book:nx}})}
+ const M=plMain(),B=BOOKS[M],P=progressOf(M),nm=`${B.META.name} · ${B.META.tag}`,tg=B.META.tag;
+ if(P.nv&&P.seen<P.nv)L.push({k:"les",ic:"🌿",t:`Học từ mới: ${tg}`,sub:`${nm} · đã xem ${P.seen}/${P.nv} từ`,m:20,go:{h:"vocab",book:M},chk:{p:"v"}});
+ else if(P.ng&&P.g<P.ng)L.push({k:"les",ic:"✨",t:`Học ngữ pháp: ${tg}`,sub:`${nm} · xong ${P.g}/${P.ng} điểm`,m:20,go:{h:"grammar",book:M},chk:{p:"g"}});
+ else if(B.LESSON.text.length&&!P.read)L.push({k:"les",ic:"📖",t:`Đọc bài khoá: ${tg}`,sub:`${nm} · đọc xong bấm "Đánh dấu đã đọc xong"`,m:20,go:{h:"reading",book:M},chk:{p:"r"}});
+ else if(P.nx&&P.exDone<P.nx)L.push({k:"les",ic:"✏️",t:`Làm bài tập: ${tg}`,sub:`${nm} · xong ${P.exDone}/${P.nx} phần`,m:20,go:{h:"exercises",book:M},chk:{p:"x"}});
+ else{const nx=plNextLesson(M);if(nx)L.push({k:"les",ic:"🚀",t:`Sang bài mới: ${BOOKS[nx].META.tag}`,sub:`${BOOKS[nx].META.name} · ${BOOKS[nx].LESSON.title}`,m:20,go:{h:"vocab",book:nx}})}
  // 3. Đọc: ngày chẵn đọc báo, ngày lẻ đọc hiểu (nếu có)
  const dh=BKS.find(b=>b[0]=="dh1"),dhNext=dh&&dh[4].find(id=>BOOKS[id]&&!lstore(id).read);
  const bNext=BAO.find(a=>!BDST.read[a.id]);
@@ -3230,15 +3232,15 @@ function plBuild(){
  if(wd==2||wd==4||wd==6)L.push({k:"viet",ic:"✍️",t:"Viết 1 đoạn nghị luận",sub:"Luyện viết · 300–600 chữ, AI chấm",m:20,go:{h:"writing"}});
  else if(wd==0)L.push({k:"dich",ic:"💬",t:"Luyện dịch",sub:`Bài ${META.tag} · Việt→Trung và Trung→Việt`,m:15,go:{h:"translate"}});
  else L.push({k:"noi",ic:"🗣️",t:"Nhại theo video 10 câu",sub:"Shadowing: đọc theo từng câu cho tròn vành rõ chữ",m:10,go:{h:"listen",sh:1}});
- PLST.d=dkey();PLST.st=L;PLST.dn={};plSave();
+ PLST.d=dkey();PLST.st=L;PLST.dn={};PLST.v=2;plSave();
 }
-function plSteps(){if(PLST.d!=dkey()||!Array.isArray(PLST.st))plBuild();return PLST.st}
+function plSteps(){if(PLST.d!=dkey()||!Array.isArray(PLST.st)||PLST.v!=2)plBuild();return PLST.st}
 // tự đánh dấu xong khi đã làm
 function plAuto(){const L=plSteps();let ch=0;
  L.forEach((s,i)=>{if(PLST.dn[i])return;let ok=0;
   if(s.k=="rev")ok=!gDue(false).length;
   else if(s.chk&&s.chk.bao)ok=!!BDST.read[s.chk.bao];
-  else if(s.chk&&s.chk.p&&s.go.book==BK){const P=progress();ok=s.chk.p=="v"?P.seen>=VOCAB.length:s.chk.p=="g"?P.g>=GRAMMAR.length:s.chk.p=="r"?!!S.read:P.exDone>=GX.length}
+  else if(s.chk&&s.chk.p&&BOOKS[s.go.book]){const P=progressOf(s.go.book);ok=s.chk.p=="v"?P.seen>=P.nv:s.chk.p=="g"?P.g>=P.ng:s.chk.p=="r"?!!P.read:P.exDone>=P.nx}
   if(ok){PLST.dn[i]=1;ch=1}});
  if(ch)plSave();return L}
 const plDoneN=()=>plSteps().filter((s,i)=>PLST.dn[i]).length;
@@ -3317,9 +3319,10 @@ function fcMascot(){const m=$("#fcmas");if(!m)return;if(!FC.on){m.hidden=true;re
  const k=pose+msg[0];if(m.dataset.k==k)return;m.dataset.k=k;m.classList.add("talk");clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove("talk"),7000);
  m.innerHTML=`<div class="fcbub"><b class="han">${esc(msg[0])}</b><span>${esc(msg[1])}</span></div>${mimg(pose,"fcmi")}`}
 function fcSay(p,m,ms){fcMs={p,m,t:Date.now()+(ms||4000)};fcMascot()}
-function fcSpot(){const v=$("#view");if(!v)return;v.querySelectorAll(".fcdim,.fcon").forEach(x=>x.classList.remove("fcdim","fcon"));if(!FC.on)return;
+function fcSpot(){const v=$("#view");if(!v)return;const want=new Map();fcSpot2(v,want);v.querySelectorAll(".fcdim,.fcon").forEach(x=>{if(!want.has(x))x.classList.remove("fcdim","fcon")});want.forEach((c,x)=>{if(!x.classList.contains(c)){x.classList.remove("fcdim","fcon");x.classList.add(c)}})}
+function fcSpot2(v,want){if(!FC.on)return;
  const cy=innerHeight*.42,pick=C=>{let on=C.find(c=>{const r=c.getBoundingClientRect();return r.height>4&&r.top<=cy&&r.bottom>=cy});if(!on){let best=1e9;C.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.min(Math.abs(r.top-cy),Math.abs(r.bottom-cy));if(r.height>4&&d<best){best=d;on=c}})}return on};
- const kids=e=>[...e.children].filter(c=>!c.matches("canvas,.anpin,script,style"));let C=kids(v);for(let lv=0;lv<5&&C.length;lv++){if(C.length==1){C=kids(C[0]);continue}const on=pick(C);if(!on)break;C.forEach(c=>c.classList.add(c==on?"fcon":"fcdim"));
+ const kids=e=>[...e.children].filter(c=>!c.matches("canvas,.anpin,script,style"));let C=kids(v);for(let lv=0;lv<5&&C.length;lv++){if(C.length==1){C=kids(C[0]);continue}const on=pick(C);if(!on)break;C.forEach(c=>want.set(c,c==on?"fcon":"fcdim"));
   const r=on.getBoundingClientRect();if(r.height>innerHeight*.75&&on.children.length>1&&!on.matches("figure,p,.fc-wrap,.card.fc,.flash,.para"))C=kids(on);else break}}
 {let q=0;const tick=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fcSpot()})};addEventListener("scroll",tick,{passive:true});addEventListener("resize",tick);
  new MutationObserver(tick).observe($("#view"),{childList:true});setInterval(()=>{fcSpot();if(FC.on&&!FC.rest&&!FC.pz&&Date.now()-fcMt>45e3){fcMt=Date.now();fcMi++}fcMascot()},1000)}
