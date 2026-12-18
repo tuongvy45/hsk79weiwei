@@ -2946,7 +2946,16 @@ function lnPyLib(){if(window.pinyinPro)return Promise.resolve(window.pinyinPro);
 function lnPyOf(z){return lnPyLib().then(P=>{let o=P.pinyin(z,{toneType:"symbol",nonZh:"consecutive"});
  for(const [a,b] of [["，",","],["。","."],["？","?"],["！","!"],["：",":"],["；",";"],["、",","]])o=o.split(a).join(b);
  return o.replace(/\s+/g," ").replace(/\s+([,.?!:;])/g,"$1").replace(/— —/g,"——").trim()})}
-function lnTrans(z){return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=vi&dt=t&q="+encodeURIComponent(z)).then(r=>r.json()).then(j=>j[0].map(x=>x[0]).join("").trim())}
+// Dịch máy: thử lần lượt nhiều đường (Google hay chặn tạm đường "single" khi gọi nhiều → trả trang captcha), có giới hạn thời gian và nhớ kết quả
+const LNTC=(()=>{try{return JSON.parse(localStorage.getItem("hsk.trc")||"{}")}catch(e){return {}}})();
+function lnTF(u,ms){const c=window.AbortController?new AbortController():null,t=setTimeout(()=>c&&c.abort(),ms||8000);return fetch(u,c?{signal:c.signal}:{}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+function lnTrans(z){z=(z||"").trim();if(!z)return Promise.resolve("");if(LNTC[z])return Promise.resolve(LNTC[z]);const q=encodeURIComponent(z);
+ const W=[()=>lnTF("https://translate.googleapis.com/translate_a/t?client=gtx&sl=zh-CN&tl=vi&q="+q).then(j=>{const x=Array.isArray(j)?j[0]:j;return Array.isArray(x)?x[0]:x}),
+  ()=>lnTF("https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=vi&dt=t&q="+q).then(j=>j[0].map(x=>x[0]).join("")),
+  ()=>lnTF("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=zh-CN&tl=vi&q="+q).then(j=>{const x=Array.isArray(j)?j[0]:j;return Array.isArray(x)?x[0]:x}),
+  ()=>lnTF("https://api.mymemory.translated.net/get?langpair=zh-CN|vi&q="+q,10000).then(j=>j.responseData.translatedText)];
+ let i=0;const go=()=>W[i]().then(v=>{v=String(v||"").trim();if(!v)throw new Error("empty");LNTC[z]=v;const ks=Object.keys(LNTC);if(ks.length>600)delete LNTC[ks[0]];try{localStorage.setItem("hsk.trc",JSON.stringify(LNTC))}catch(_){}return v}).catch(e=>{if(++i<W.length)return go();throw e});
+ return go()}
 function lnEdHTML(L,i){const s=L.segs[i],ed=lnS().ed[i];return `<div class="lned"><label>Chữ Hán</label><textarea id="lnedz" class="han" rows="2">${esc(s[1])}</textarea>
  <p class="lnpy" id="lnedp">${esc(s[3]||"")}</p><label>Nghĩa tiếng Việt <small class="note" id="lnedst"></small></label><textarea id="lnedv" rows="2">${esc(s[2])}</textarea>
  <div class="row"><button class="btn" data-ln="edsave|${i}">💾 Lưu câu</button><button class="ghost" data-ln="edcancel">Hủy</button>${ed?`<button class="ghost" data-ln="edorig|${i}">↺ Về câu gốc</button>`:""}</div></div>`}
@@ -3166,7 +3175,7 @@ function bdPop(w,el,sent,lv){const a=page=="bao"?bdA():null;bdClose();if(!w||!/[
  d.dataset.w=w;d.dataset.s=sent||"";document.body.appendChild(d);
  if(innerWidth>700&&el){const r=el.getBoundingClientRect(),W=330;let x=Math.min(innerWidth-W-12,Math.max(12,r.left+r.width/2-W/2));let y=r.bottom+8;if(y+260>innerHeight)y=Math.max(12,r.top-268);d.style.left=x+"px";d.style.top=y+"px";d.classList.add("float")}
  if(!py)lnPyOf(w).then(p=>{const e=$("#bdpy");if(e&&d.dataset.w==w)e.textContent=p}).catch(()=>{const e=$("#bdpy");if(e)e.textContent=""});
- if(!vi)bdTrans(w).then(v=>{const e=$("#bdvi");if(e&&d.dataset.w==w){e.textContent=v;$("#bdsrc").textContent="🌐 Dịch máy (Google) · có thể chưa sát nghĩa"}}).catch(()=>{const e=$("#bdvi");if(e)e.innerHTML=`<span class="note">Không dịch được (cần mạng). Bấm 🔎 Hán Việt để tra.</span>`})}
+ if(!vi)bdTrans(w).then(v=>{const e=$("#bdvi");if(e&&d.dataset.w==w){e.textContent=v;$("#bdsrc").textContent="🌐 Dịch máy (Google) · có thể chưa sát nghĩa"}}).catch(()=>{const e=$("#bdvi");if(e)e.innerHTML=`<span class="note">Google Dịch đang bận, chưa dịch được. Bấm lại vào từ để thử lần nữa, hoặc bấm 🔎 Hán Việt.</span>`})}
 function bdClose(){const p=$("#bdpop");if(p)p.remove();document.querySelectorAll(".bw.sel,.w.sel").forEach(x=>x.classList.remove("sel"))}
 function bdSentOf(el){const p=el.closest("p,blockquote,h1,h3");if(!p)return "";const t=(()=>{const c=p.cloneNode(true);c.querySelectorAll("rt,[data-anskip]").forEach(x=>x.remove());return c.textContent})();let off=0;for(const n of p.querySelectorAll(".bw")){if(n===el)break;off+=0}
  const before=[...p.childNodes];let pos=0;const walk=node=>{for(const c of node.childNodes){if(c.nodeName=="RT"||(c.dataset&&c.dataset.anskip!=null))continue;if(c===el||c.contains&&c.contains(el)){return true}if(c.nodeType==3)pos+=c.textContent.length;else if(walk(c))return true}return false};walk(p);
@@ -3196,7 +3205,7 @@ document.addEventListener("click",e=>{
  if(k=="read"){if(BDST.read[v])delete BDST.read[v];else{BDST.read[v]=1;toast("Đã đọc xong bài này 🎉")}bdSave();t.classList.toggle("on",!!BDST.read[v]);t.textContent=BDST.read[v]?"✓ Đã đọc xong":"Đánh dấu đã đọc";return}
  if(k=="save"){if(BDST.saved[v])delete BDST.saved[v];else BDST.saved[v]={p:x,vi:y};bdSave();t.classList.toggle("on",!!BDST.saved[v]);t.textContent=BDST.saved[v]?"★":"☆";return}
  if(k=="psave"){const p=$("#bdpop");if(BDST.saved[v])delete BDST.saved[v];else BDST.saved[v]={p:($("#bdpy")||{}).textContent||"",vi:($("#bdvi")||{}).textContent||""};bdSave();t.classList.toggle("on",!!BDST.saved[v]);t.textContent=BDST.saved[v]?"★ Đã lưu":"☆ Lưu từ";if(BDST.saved[v])toast("Đã lưu vào ⭐ Từ đã lưu");return}
- if(k=="tsent"){const p=$("#bdpop"),s=p&&p.dataset.s;if(!s)return;t.disabled=true;t.textContent="Đang dịch…";bdTrans(s).then(r=>{const e=$("#bdsn");if(e)e.insertAdjacentHTML("afterend",`<p class="bdsv2">${esc(r)}</p>`);t.remove()}).catch(()=>{t.textContent="Không dịch được"});return}
+ if(k=="tsent"){const p=$("#bdpop"),s=p&&p.dataset.s;if(!s)return;t.disabled=true;t.textContent="Đang dịch…";bdTrans(s).then(r=>{const e=$("#bdsn");if(e)e.insertAdjacentHTML("afterend",`<p class="bdsv2">${esc(r)}</p>`);t.remove()}).catch(()=>{t.disabled=false;t.textContent="↻ Thử dịch lại"});return}
  if(k=="find"){if(BD.view!="read"){BD.view="read";rerender()}const ws=[...document.querySelectorAll(".bdbody .bw.bv")].filter(n=>n.textContent==v);const n=ws[0];if(n){n.scrollIntoView({block:"center",behavior:"smooth"});n.classList.add("flash");setTimeout(()=>n.classList.remove("flash"),1800)}return}
 });
 // bôi đen một cụm chữ trong bài để tra
