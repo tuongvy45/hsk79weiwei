@@ -2626,7 +2626,7 @@ function lnTick(){if(!LNP||!LNready||!$("#lnwrap")){if(!$("#lnwrap"))clearInterv
  const L=lnL(),off=lnS().off;let k=-1;for(let i=0;i<L.segs.length;i++){if(L.segs[i][0]+off<=t+.05)k=i;else break}
  if(k!=LN.cur){LN.cur=k;document.querySelectorAll(".lnseg.cur").forEach(x=>x.classList.remove("cur"));const r=document.querySelector(`.lnseg[data-i="${k}"]`);if(r){r.classList.add("cur");if(LN.step=="t"&&LNP.getPlayerState&&LNP.getPlayerState()==1){const y=r.getBoundingClientRect();if(y.top<120||y.bottom>innerHeight-60)r.scrollIntoView({block:"center",behavior:"smooth"})}}}}
 function lnPlay(i,j){const L=lnL(),off=lnS().off;if(!LNP||!LNready){toast("Video đang tải, thử lại sau một giây nhé");return}
- j=j==null?i+1:j;const a=L.segs[i][0]+off,b=(j<L.segs.length?L.segs[j][0]:L.end)+off;LNstart=Math.max(0,a-.15);LNstop=b;
+ j=j==null?i+1:j;const a=L.segs[i][0]+off,b=(j<L.segs.length?L.segs[j][0]:L.end)+off;LNstart=Math.max(0,a-.15);LNstop=b+(j==i+1?.6:.3);
  try{hardStop()}catch(e){}LNP.seekTo(LNstart,true);LNP.playVideo()}
 function lnToggle(){if(!LNP||!LNready)return;const s=LNP.getPlayerState();if(s==1)LNP.pauseVideo();else{LNstop=null;LNP.playVideo()}}
 // ---- danh sách bài
