@@ -3373,7 +3373,7 @@ body.focus::before{content:"";position:fixed;inset:0;pointer-events:none;z-index
 // ===== GHI CHÚ TRÊN BÀI ĐỌC: tô màu, bút vẽ, ghi chú chữ, tẩy, hoàn tác. Lưu: ghichu.v1 {khoá:{hl:[[đầu,cuối,màu]],nt:[[vị trí,chữ]],pen:[{pi,c,w,p:[[x,y]]}],t}}
 const ANST=xLoad("ghichu.v1",{});const anSave=()=>{xSave("ghichu.v1",ANST)};
 const ANHL=["#ffe066","#b2f2bb","#ffc9de","#a5d8ff"],ANPEN=["#e03131","#1c7ed6","#2b8a3e","#212529"];
-let AN={open:0,pw:1,tool:"hl",hc:ANHL[0],pc:ANPEN[0],el:null,key:null,undo:[],cv:null,drag:null,clr:0};
+let AN={sm:(()=>{try{const v=localStorage.getItem("hsk.ansm");return v==null?1:+v}catch(e){return 1}})(),fg:(()=>{try{return localStorage.getItem("hsk.anfg")=="1"}catch(e){return false}})(),open:0,pw:1,tool:"hl",hc:ANHL[0],pc:ANPEN[0],el:null,key:null,undo:[],cv:null,drag:null,clr:0};
 function anTarget(){
  if(page=="bao"&&typeof BD!="undefined"&&BD.id&&BD.view=="read"){const e=$("#view .bdbody");if(e)return[e,"bao:"+BD.id]}
  if(page=="reading"){const e=$("#view .reader");if(e)return[e,"rd:"+BK+":"+(typeof rm!="undefined"?rm:"normal")]}
@@ -3403,19 +3403,20 @@ function anPush(){const D=anData();AN.undo.push(JSON.stringify({hl:D.hl,nt:D.nt,
 function anCommit(){const D=anData();D.t=Date.now();if(!D.hl.length&&!D.nt.length&&!D.pen.length)delete ANST[AN.key];anSave();anPaint();anTb()}
 // ---- thao tác bằng ngón tay / chuột
 function anXY(e){const r=AN.el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-function anDown(e){if(!AN.open||AN.tool=="off"||e.target.closest(".anpin,.annote"))return;if(e.button>0)return;e.preventDefault();AN.el.setPointerCapture&&AN.el.setPointerCapture(e.pointerId);
+const anTouch=()=>navigator.maxTouchPoints>0||matchMedia("(pointer:coarse)").matches;
+function anDown(e){if(!AN.open||AN.tool=="off"||e.target.closest(".anpin,.annote"))return;if(e.button>0)return;if(e.pointerType=="touch"&&!AN.fg)return;e.preventDefault();try{AN.el.setPointerCapture(e.pointerId)}catch(_){}
  if(AN.tool=="hl"){const o=anCaret(e.clientX,e.clientY);AN.drag={t:"hl",s:o,e:o}}
  else if(AN.tool=="pen"){const[x,y]=anXY(e),B=anBlocks(),er=AN.el.getBoundingClientRect();let pi=0,best=1e9;B.forEach((b,i)=>{const r=b.getBoundingClientRect(),cy=e.clientY;const d=cy<r.top?r.top-cy:cy>r.bottom?cy-r.bottom:0;if(d<best){best=d;pi=i}});
   const br=B[pi]?B[pi].getBoundingClientRect():er;AN.drag={t:"pen",s:{pi,c:AN.pc,w:(AN.pc=="#ffe066"?[8,14,20,28]:[1.4,2.6,4.5,8])[AN.pw],hl:AN.pc=="#ffe066"?1:0,p:[]},ox:br.left-er.left,oy:br.top-er.top};anPenAdd(x,y)}
  else if(AN.tool=="er"){AN.drag={t:"er",hit:0};anPush();anErase(e)}
  else if(AN.tool=="tx"){const o=anCaret(e.clientX,e.clientY);if(o!=null)anEdit(-1,o,e.clientX,e.clientY)}}
-function anPenAdd(x,y){const d=AN.drag,W=AN.el.clientWidth,lp=d.s.p[d.s.p.length-1];if(lp&&Math.hypot(lp[0]*W+d.ox-x,lp[1]*W+d.oy-y)<0.8)return;d.s.p.push([+((x-d.ox)/W).toFixed(4),+((y-d.oy)/W).toFixed(4)]);const g=AN.cv.getContext("2d"),p=d.s.p,n=p.length;g.strokeStyle=d.s.c;g.lineWidth=d.s.w;g.globalAlpha=d.s.hl?.35:1;g.lineCap=g.lineJoin="round";g.beginPath();const a=p[Math.max(0,n-2)];g.moveTo(d.ox+a[0]*W,d.oy+a[1]*W);g.lineTo(d.ox+p[n-1][0]*W+.1,d.oy+p[n-1][1]*W);g.stroke()}
+function anPenAdd(x,y,raw){const d=AN.drag;if(!raw){const a=[1,.45,.22][AN.sm]||1;if(d.sx==null){d.sx=x;d.sy=y}else{d.sx+=(x-d.sx)*a;d.sy+=(y-d.sy)*a}d.lr=[x,y];x=d.sx;y=d.sy}const W=AN.el.clientWidth,lp=d.s.p[d.s.p.length-1];if(lp&&Math.hypot(lp[0]*W+d.ox-x,lp[1]*W+d.oy-y)<0.8)return;d.s.p.push([+((x-d.ox)/W).toFixed(4),+((y-d.oy)/W).toFixed(4)]);const g=AN.cv.getContext("2d"),p=d.s.p,n=p.length;g.strokeStyle=d.s.c;g.lineWidth=d.s.w;g.globalAlpha=d.s.hl?.35:1;g.lineCap=g.lineJoin="round";g.beginPath();const a=p[Math.max(0,n-2)];g.moveTo(d.ox+a[0]*W,d.oy+a[1]*W);g.lineTo(d.ox+p[n-1][0]*W+.1,d.oy+p[n-1][1]*W);g.stroke()}
 function anMove(e){const d=AN.drag;if(!d)return;e.preventDefault();
  if(d.t=="pen"){const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(v=>{const[x,y]=anXY(v);anPenAdd(x,y)})}
  else if(d.t=="hl"){const o=anCaret(e.clientX,e.clientY);if(o==null||o==d.e)return;d.e=o;if(d.s==null)d.s=o;anUnwrap("mark.antmp");anWrap(Math.min(d.s,d.e),Math.max(d.s,d.e),"anhl antmp",AN.hc)}
  else if(d.t=="er")anErase(e)}
 function anUp(e){const d=AN.drag;AN.drag=null;if(!d)return;const D=anData();
- if(d.t=="pen"){if(d.s.p.length){anPush();D.pen.push(d.s);anCommit()}}
+ if(d.t=="pen"){if(d.lr&&AN.sm){AN.drag=d;for(let k=1;k<=3;k++)anPenAdd(d.sx+(d.lr[0]-d.sx)*k/3,d.sy+(d.lr[1]-d.sy)*k/3,1);AN.drag=null}if(d.s.p.length){anPush();D.pen.push(d.s);anCommit()}}
  else if(d.t=="hl"){anUnwrap("mark.antmp");if(d.s==null)return;let s=Math.min(d.s,d.e),t=Math.max(d.s,d.e);
   if(s==t){const L=anTexts(),hit=L.find(([n,o])=>s>=o&&s<o+n.data.length);if(!hit)return;const w=hit[0].parentNode.closest&&hit[0].parentNode.closest(".bw,.w,[data-w]");if(w&&AN.el.contains(w)){const a=anOff(w,0);s=a;t=a+w.textContent.length}else t=s+1}
   anPush();D.hl=D.hl.filter(h=>h[1]<=s||h[0]>=t||(h[0]<s&&(h[1]=s,true))||(h[1]>t&&(h[0]=t,true))).filter(h=>h[1]>h[0]);D.hl.push([s,t,AN.hc]);anCommit()}
@@ -3434,22 +3435,25 @@ function anPlace(b,cx,cy){b.hidden=false;const w=Math.min(320,innerWidth-16);b.s
 // ---- thanh công cụ
 function anTb(){const f=$("#anfab"),t=$("#antb");if(!AN.el){f.hidden=true;t.hidden=true;document.body.classList.remove("anon");return}
  const D=ANST[AN.key],n=D?D.hl.length+D.nt.length+D.pen.length:0;f.hidden=AN.open;f.innerHTML=`✏️<span>Ghi chú${n?` · ${n}`:""}</span>`;t.hidden=!AN.open;document.body.classList.toggle("anon",!!AN.open);
- AN.el.classList.toggle("anmode",AN.open&&AN.tool!="off");AN.el.dataset.antool=AN.open?AN.tool:"";
+ AN.el.classList.toggle("anmode",AN.open&&AN.tool!="off");AN.el.classList.toggle("anfg",!!AN.fg);AN.el.dataset.antool=AN.open?AN.tool:"";
  if(!AN.open)return;const T=[["off","✋","Cuộn"],["hl","🖍️","Tô màu"],["pen","✒️","Bút"],["tx","📝","Ghi chú"],["er","🧽","Tẩy"]];
- const cols=AN.tool=="hl"?ANHL.map(c=>`<button class="ancol ${AN.hc==c?"on":""}" style="--c:${c}" data-an="hc" data-c="${c}" aria-label="Màu tô"></button>`).join(""):AN.tool=="pen"?[...ANPEN,"#ffe066"].map(c=>`<button class="ancol ${AN.pc==c?"on":""} ${c=="#ffe066"?"big":""}" style="--c:${c}" data-an="pc" data-c="${c}" aria-label="Màu bút"></button>`).join("")+`<span class="ansep"></span>`+[0,1,2,3].map(i=>`<button class="anpw ${AN.pw==i?"on":""}" data-an="pw" data-w="${i}" aria-label="Cỡ nét ${i+1}"><i style="width:${[4,7,11,16][i]}px;height:${[4,7,11,16][i]}px;background:${AN.pc}"></i></button>`).join(""):"";
- const hint={off:"Đang ở chế độ cuộn: tra từ, cuộn trang như bình thường.",hl:"Kéo ngón tay (hoặc chuột) trên chữ để tô. Chạm 1 lần để tô 1 từ.",pen:"Vẽ, gạch chân, khoanh tròn tự do. Chọn màu và cỡ nét ở hàng dưới.",tx:"Chạm vào chỗ muốn ghi chú, gõ chữ rồi bấm Lưu.",er:"Chạm hoặc kéo qua phần tô / nét bút để xoá. Ghi chú 📝 thì chạm vào để xoá."}[AN.tool];
- t.innerHTML=`<div class="anrow">${T.map(x=>`<button class="antool ${AN.tool==x[0]?"on":""}" data-an="tool" data-t="${x[0]}"><span>${x[1]}</span><small>${x[2]}</small></button>`).join("")}<span class="ansep"></span><button class="antool" data-an="undo" ${AN.undo.length?"":"disabled"}><span>↶</span><small>Hoàn tác</small></button><button class="antool ${AN.clr?"warn":""}" data-an="clr" ${n?"":"disabled"}><span>🗑</span><small>${AN.clr?"Chắc chưa?":"Xoá hết"}</small></button><button class="antool" data-an="save"><span>💾</span><small>Lưu</small></button><button class="antool" data-an="close"><span>✕</span><small>Đóng</small></button></div>${cols?`<div class="anrow ancols">${cols}</div>`:""}<div class="anhint">${hint}</div>`}
+ const cols=AN.tool=="hl"?ANHL.map(c=>`<button class="ancol ${AN.hc==c?"on":""}" style="--c:${c}" data-an="hc" data-c="${c}" aria-label="Màu tô"></button>`).join(""):AN.tool=="pen"?[...ANPEN,"#ffe066"].map(c=>`<button class="ancol ${AN.pc==c?"on":""} ${c=="#ffe066"?"big":""}" style="--c:${c}" data-an="pc" data-c="${c}" aria-label="Màu bút"></button>`).join("")+`<span class="ansep"></span>`+[0,1,2,3].map(i=>`<button class="anpw ${AN.pw==i?"on":""}" data-an="pw" data-w="${i}" aria-label="Cỡ nét ${i+1}"><i style="width:${[4,7,11,16][i]}px;height:${[4,7,11,16][i]}px;background:${AN.pc}"></i></button>`).join("")+`<span class="ansep"></span><span class="ansm" title="Làm mượt / ổn định nét bút">〰️${["Tắt","Vừa","Mạnh"].map((l,i)=>`<button class="${AN.sm==i?"on":""}" data-an="sm" data-v="${i}">${l}</button>`).join("")}</span>`:"";
+ const hint={off:"Đang ở chế độ cuộn: tra từ, cuộn trang như bình thường.",hl:anTouch()&&!AN.fg?"Kéo bút Pencil trên chữ để tô; ngón tay để cuộn, zoom.":"Kéo ngón tay (hoặc chuột) trên chữ để tô. Chạm 1 lần để tô 1 từ.",pen:anTouch()&&!AN.fg?"Viết bằng Apple Pencil; ngón tay để cuộn, zoom. Muốn vẽ bằng tay thì bật ☝️.":"Vẽ, gạch chân, khoanh tròn tự do. Chọn màu và cỡ nét ở hàng dưới.",tx:"Chạm vào chỗ muốn ghi chú, gõ chữ rồi bấm Lưu.",er:"Chạm hoặc kéo qua phần tô / nét bút để xoá. Ghi chú 📝 thì chạm vào để xoá."}[AN.tool];
+ t.innerHTML=`<div class="anrow">${T.map(x=>`<button class="antool ${AN.tool==x[0]?"on":""}" data-an="tool" data-t="${x[0]}"><span>${x[1]}</span><small>${x[2]}</small></button>`).join("")}${anTouch()?`<button class="antool ${AN.fg?"on":""}" data-an="fg" title="Bật: vẽ bằng ngón tay · Tắt: chỉ bút Pencil vẽ, ngón tay để cuộn/zoom"><span>☝️</span><small>${AN.fg?"Tay vẽ":"Tay cuộn"}</small></button>`:""}<span class="ansep"></span><button class="antool" data-an="undo" ${AN.undo.length?"":"disabled"}><span>↶</span><small>Hoàn tác</small></button><button class="antool ${AN.clr?"warn":""}" data-an="clr" ${n?"":"disabled"}><span>🗑</span><small>${AN.clr?"Chắc chưa?":"Xoá hết"}</small></button><button class="antool" data-an="save"><span>💾</span><small>Lưu</small></button><button class="antool" data-an="close"><span>✕</span><small>Đóng</small></button></div>${cols?`<div class="anrow ancols">${cols}</div>`:""}<div class="anhint">${hint}</div>`}
 function anMount(){const[el,key]=anTarget();
  if(el!==AN.el){if(AN.el&&AN._ro)AN._ro.disconnect();AN.el=el;if(key!==AN.key){AN.undo=[];AN.clr=0}AN.key=key;
-  if(el){el.classList.add("anwrap");el.addEventListener("pointerdown",anDown);el.addEventListener("pointermove",anMove);el.addEventListener("pointerup",anUp);el.addEventListener("pointercancel",anUp);const tb=ev=>{if(AN.open&&AN.tool!="off"&&!ev.target.closest(".anpin"))ev.preventDefault()};el.addEventListener("touchstart",tb,{passive:false});el.addEventListener("touchmove",tb,{passive:false});
+  if(el){el.classList.add("anwrap");el.addEventListener("pointerdown",anDown);el.addEventListener("pointermove",anMove);el.addEventListener("pointerup",anUp);el.addEventListener("pointercancel",anUp);const tb=ev=>{if(!AN.open||AN.tool=="off"||ev.target.closest(".anpin"))return;const st=[...ev.touches,...ev.changedTouches].some(t=>t.touchType=="stylus");if(AN.fg?ev.touches.length<2||st:st)ev.preventDefault()};el.addEventListener("touchstart",tb,{passive:false});el.addEventListener("touchmove",tb,{passive:false});
    anPaint();if(window.ResizeObserver){let tm;AN._ro=new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(anDraw,80)});AN._ro.observe(el)}}}
  if(!el)$("#annote").hidden=true;anTb()}
+document.addEventListener("pointerdown",e=>{AN.fpass=e.pointerType=="touch"&&!AN.fg},true);
 document.addEventListener("click",e=>{const p=e.target.closest(".anpin");if(p&&AN.el&&AN.el.contains(p)){e.preventDefault();e.stopPropagation();if(AN.open&&AN.tool=="er"){anPush();anData().nt.splice(+p.dataset.ni,1);anCommit()}else anShow(+p.dataset.ni,p);return}
- if(AN.open&&AN.tool!="off"&&AN.el&&AN.el.contains(e.target)){e.preventDefault();e.stopPropagation();return}
+ if(AN.open&&AN.tool!="off"&&AN.el&&AN.el.contains(e.target)&&!AN.fpass){e.preventDefault();e.stopPropagation();return}
  const t=e.target.closest("[data-an],#anfab");if(!t){const b=$("#annote");if(b&&!b.hidden&&!b.contains(e.target))b.hidden=true;return}e.preventDefault();
  if(t.id=="anfab"){AN.open=1;if(AN.tool=="off")AN.tool="hl";anTb();return}
  const k=t.dataset.an,D=anData();
  if(k=="tool"){AN.tool=t.dataset.t;AN.clr=0;$("#annote").hidden=true}
+ else if(k=="fg"){AN.fg=!AN.fg;try{localStorage.setItem("hsk.anfg",AN.fg?"1":"0")}catch(_){}toast(AN.fg?"☝️ Ngón tay sẽ vẽ (2 ngón để cuộn/zoom)":"✏️ Chỉ bút Pencil vẽ · ngón tay để cuộn, zoom")}
+ else if(k=="sm"){AN.sm=+t.dataset.v;try{localStorage.setItem("hsk.ansm",AN.sm)}catch(_){}}
  else if(k=="hc")AN.hc=t.dataset.c;else if(k=="pw")AN.pw=+t.dataset.w;else if(k=="pc")AN.pc=t.dataset.c;
  else if(k=="undo"){const u=AN.undo.pop();if(u){Object.assign(D,JSON.parse(u));anCommit()}return}
  else if(k=="clr"){if(!AN.clr){AN.clr=1;anTb();return}anPush();D.hl=[];D.nt=[];D.pen=[];AN.clr=0;anCommit();toast("Đã xoá hết ghi chú của bài này");return}
@@ -3462,7 +3466,8 @@ document.addEventListener("click",e=>{const p=e.target.closest(".anpin");if(p&&A
  anTb()},true);
 (()=>{document.head.insertAdjacentHTML("beforeend",`<style>
 .anwrap{position:relative}.anwrap canvas.ancv{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
-.anwrap.anmode{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:crosshair}.anwrap[data-antool=tx]{cursor:text}.anwrap[data-antool=er]{cursor:cell}
+.ansm{display:inline-flex;align-items:center;gap:3px;font-size:14px}.ansm button{border:1.5px solid var(--line,#ddd);background:none;border-radius:99px;padding:3px 9px;font:700 12px var(--ui);color:var(--mute);cursor:pointer}.ansm button.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri,#fff)}
+.anwrap.anmode{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y pinch-zoom;cursor:crosshair}.anwrap.anmode.anfg{touch-action:pinch-zoom}.anwrap[data-antool=tx]{cursor:text}.anwrap[data-antool=er]{cursor:cell}
 mark.anhl{color:inherit;border-radius:3px;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}mark.antmp{opacity:.75}
 .anpin{border:0;background:#fff3bf;border-radius:8px;padding:0 3px;margin:0 2px;font-size:.8em;line-height:1.4;cursor:pointer;box-shadow:0 1px 0 #e9c46a;vertical-align:.15em}
 #anfab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:65;border:0;border-radius:99px;padding:11px 16px;background:var(--pri);color:var(--on-pri,#fff);font:800 15px var(--ui);box-shadow:0 4px 0 color-mix(in srgb,var(--pri) 60%,#000),0 6px 18px rgba(0,0,0,.2);cursor:pointer;display:flex;gap:6px;align-items:center}#anfab[hidden]{display:none}
@@ -3482,6 +3487,16 @@ body.anon #view{padding-bottom:150px}body.anon #pwaInstall{display:none!importan
  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;if(AN.el&&!document.body.contains(AN.el))AN.el=null;anMount()})}).observe($("#view"),{childList:true});
  addEventListener("hashchange",()=>setTimeout(anMount,50));setTimeout(anMount,300);
 })();
+
+// Khi phóng to màn hình (pinch-zoom) trên iPad/điện thoại: giữ thanh ghi chú ở đáy phần đang nhìn, cỡ bình thường
+(()=>{const vv=window.visualViewport;if(!vv)return;let q=0;
+ const fix=()=>{q=0;for(const id of ["antb","anfab"]){const el=document.getElementById(id);if(!el)continue;
+  if(vv.scale<1.02){if(el.dataset.vv){el.style.cssText="";delete el.dataset.vv}continue}
+  if(el.hidden)continue;const k=1/vv.scale;el.dataset.vv=1;el.style.left="0";el.style.top="0";el.style.bottom="auto";el.style.right="auto";el.style.transformOrigin="0 0";
+  const W=el.offsetWidth,H=el.offsetHeight,x=id=="antb"?vv.offsetLeft+(vv.width-W*k)/2:vv.offsetLeft+vv.width-(W+14)*k,y=vv.offsetTop+vv.height-(H+12)*k;
+  el.style.transform=`translate(${x}px,${y}px) scale(${k})`}};
+ const tick=()=>{if(!q){q=1;requestAnimationFrame(fix)}};vv.addEventListener("resize",tick);vv.addEventListener("scroll",tick);
+ new MutationObserver(tick).observe(document.body,{attributes:true,attributeFilter:["class"]});setInterval(()=>{if(vv.scale>=1.02)tick()},500)})();
 // ===== TÀI KHOẢN: ảnh đại diện + đăng nhập + đồng bộ tiến độ (máy chủ: Google Sheets + Apps Script, xem sync/Code.gs)
 const GSURL="https://script.google.com/macros/s/AKfycbxn9CMVzwk18ZeMZ8LuF2iMIixhZhCjjJIj7sl6MrMiOtMQqxTSdDfaswXzHzTR18rCvQ/exec"; // địa chỉ Web app của Google Apps Script (máy chủ đồng bộ = Google Sheets)
 const gsu=()=>{const v=(()=>{try{return localStorage.getItem("hsk.gs")||""}catch(e){return ""}})();return /^https:\/\/script\.google\.com\//.test(v)?v:GSURL};
