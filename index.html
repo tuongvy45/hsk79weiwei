@@ -3118,7 +3118,7 @@ function fcStart(min){const L=plSteps();let i=L.findIndex((s,k)=>!PLST.dn[k]);if
  Object.assign(FC,{on:1,i,dur:min,st:Date.now(),end:Date.now()+min*6e4,pz:0,rest:0,used:0});PLST.f=FC;plSave();plHidePop();fcApply();plGo(i)}
 function fcLog(){if(!FC.on)return;const used=Math.round(((FC.pz||Date.now())-FC.st)/6e4);const add=Math.max(0,used-(FC.used||0));if(add){PLST.fm[dkey()]=(PLST.fm[dkey()]||0)+add;FC.used=used}plSave()}
 function fcStop(){fcLog();FC.on=0;PLST.f=null;plSave();fcApply();toast("Đã kết thúc phiên tập trung");if(page=="home")rerender()}
-function fcNext(){PLST.dn[FC.i]=1;const L=plSteps(),j=L.findIndex((s,k)=>!PLST.dn[k]);plSave();
+function fcNext(){PLST.dn[FC.i]=1;fcSay("clap",["做得好！","Xong một bước rồi, sang bước tiếp nào!"]);const L=plSteps(),j=L.findIndex((s,k)=>!PLST.dn[k]);plSave();
  if(j<0){fcLog();FC.done=1;FC.pz=FC.pz||Date.now();PLST.f=FC;plSave();fcBar();plChime();return}
  FC.i=j;PLST.f=FC;plSave();fcBar();plGo(j)}
 function fcLeft(){return FC.pz?FC.end-FC.pz:FC.end-Date.now()}
@@ -3132,7 +3132,7 @@ function fcBar(){const b=$("#fcbar");if(!b)return;if(!FC.on){b.hidden=true;retur
  else if(FC.rest)b.innerHTML=`<span class="fct">☕ <b>Đang nghỉ</b> · còn ${plMmss(FC.rest-Date.now())}</span><button class="fcb pri" data-fc="back">Học tiếp</button>`;
  else if(fcAsk)b.innerHTML=`<span class="fct">Thoát chế độ tập trung?</span><button class="fcb" data-fc="stop">Thoát</button><button class="fcb pri" data-fc="stay">Ở lại học</button>`;
  else b.innerHTML=`<span class="fct fcmain"><span class="fcst">🎯 ${n+1>L.length?L.length:FC.i+1}/${L.length}</span> <b>${s.ic||""} ${esc(s.t||"")}</b></span><span class="fctime ${left<6e4?"low":""}">⏱ ${plMmss(left)}</span>${away?`<button class="fcb" data-fc="go">↩ Quay lại bước này</button>`:""}<button class="fcb pri" data-fc="next">✓ Xong, bước tiếp</button><button class="fcb" data-fc="pause">${FC.pz?"▶ Tiếp":"Ⅱ Dừng"}</button><button class="fcb" data-fc="exit" aria-label="Thoát">✕</button>`}
-function fcApply(){document.body.classList.toggle("focus",!!FC.on);fcBar();plBadge()}
+function fcApply(){document.body.classList.toggle("focus",!!FC.on);fcBar();plBadge();if(typeof fcSpot=="function"){fcSpot();fcMascot()}}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-plgo],[data-plck],[data-plre],[data-plclose],[data-fcstart],[data-fc],#planbtn,[data-fcmin]");if(!t)return;e.preventDefault();
  if(t.id=="planbtn"){plShowPop();return}
  if(t.dataset.plclose){plHidePop();return}
@@ -3155,6 +3155,27 @@ setInterval(()=>{if(!FC.on)return;if(FC.rest&&Date.now()>FC.rest){FC.rest=0;FC.e
  const b=$("#fcbar");if(b&&!b.contains(document.activeElement))fcBar()},1000);
 addEventListener("hashchange",()=>setTimeout(()=>{plBadge();fcBar()},30));
 addEventListener("pagehide",()=>{if(FC.on&&!FC.pz)fcLog()});
+
+// ---- làm mờ phần khác + bé cỏ đi cùng khi tập trung
+const FCMSG=[["加油！","Cố lên nào, bạn làm tốt lắm!"],["专心致志","Tập trung một chút, tiến bộ một bước lớn."],["坚持就是胜利","Kiên trì chính là chiến thắng."],["一步一个脚印","Từng bước vững chắc nhé."],["学而时习之","Học rồi ôn thường xuyên mới nhớ lâu."],["喝口水吧","Nhớ uống một ngụm nước nha 💧"],["慢慢来，比较快","Chậm mà chắc, thế mới nhanh."],["你真棒！","Bạn giỏi quá, tiếp tục nào!"]];
+let fcMi=0,fcMt=0,fcMs=null;
+function fcMascot(){const m=$("#fcmas");if(!m)return;if(!FC.on){m.hidden=true;return}m.hidden=false;const left=fcLeft();
+ let pose="think",msg=FCMSG[fcMi%FCMSG.length];
+ if(FC.done){pose="clap";msg=["太棒了！","Xong hết các bước hôm nay rồi, giỏi quá!"]}
+ else if(FC.rest){pose="happy";msg=["休息一下","Nghỉ ngơi chút, duỗi vai, nhìn xa cho mắt đỡ mỏi nhé ☕"]}
+ else if(fcMs&&Date.now()<fcMs.t){pose=fcMs.p;msg=fcMs.m}
+ else if(FC.pz){pose="sad";msg=["等你回来","Mình đợi bạn quay lại học tiếp nha."]}
+ else if(left<=0){pose="happy";msg=["时间到！","Hết giờ rồi! Nghỉ chút hoặc học thêm 15 phút nhé."]}
+ else if(left<2*6e4){pose="search";msg=["最后冲刺！","Sắp hết giờ rồi, cố nốt nào!"]}
+ const k=pose+msg[0];if(m.dataset.k==k)return;m.dataset.k=k;m.classList.add("talk");clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove("talk"),7000);
+ m.innerHTML=`<div class="fcbub"><b class="han">${esc(msg[0])}</b><span>${esc(msg[1])}</span></div>${mimg(pose,"fcmi")}`}
+function fcSay(p,m,ms){fcMs={p,m,t:Date.now()+(ms||4000)};fcMascot()}
+function fcSpot(){const v=$("#view");if(!v)return;v.querySelectorAll(".fcdim,.fcon").forEach(x=>x.classList.remove("fcdim","fcon"));if(!FC.on)return;
+ const cy=innerHeight*.42,pick=C=>{let on=C.find(c=>{const r=c.getBoundingClientRect();return r.height>4&&r.top<=cy&&r.bottom>=cy});if(!on){let best=1e9;C.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.min(Math.abs(r.top-cy),Math.abs(r.bottom-cy));if(r.height>4&&d<best){best=d;on=c}})}return on};
+ const kids=e=>[...e.children].filter(c=>!c.matches("canvas,.anpin,script,style"));let C=kids(v);for(let lv=0;lv<5&&C.length;lv++){if(C.length==1){C=kids(C[0]);continue}const on=pick(C);if(!on)break;C.forEach(c=>c.classList.add(c==on?"fcon":"fcdim"));
+  const r=on.getBoundingClientRect();if(r.height>innerHeight*.75&&on.children.length>1&&!on.matches("figure,p,.fc-wrap,.card.fc,.flash,.para"))C=kids(on);else break}}
+{let q=0;const tick=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fcSpot()})};addEventListener("scroll",tick,{passive:true});addEventListener("resize",tick);
+ new MutationObserver(tick).observe($("#view"),{childList:true});setInterval(()=>{fcSpot();if(FC.on&&!FC.rest&&!FC.pz&&Date.now()-fcMt>45e3){fcMt=Date.now();fcMi++}fcMascot()},1000)}
 // ---- gắn vào trang
 (()=>{document.head.insertAdjacentHTML("beforeend",`<style>
 .plan{padding:14px 16px;margin-bottom:16px;border:2px solid color-mix(in srgb,var(--pri) 35%,transparent)}
@@ -3178,10 +3199,21 @@ addEventListener("pagehide",()=>{if(FC.on&&!FC.pz)fcLog()});
 body.focus .side,body.focus nav.tabs,body.focus .top .search,body.focus #books,body.focus #pwaInstall{display:none!important}
 body.focus{padding-left:16px!important}body.focus main#view{padding-top:56px}
 @media(max-width:640px){#fcbar{top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));font-size:13.5px;width:calc(100% - 16px);gap:6px;padding:8px 10px}.fct{flex-basis:100%;text-align:center}.fcmain{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcb{padding:6px 9px}body.focus main#view{padding-top:0;padding-bottom:90px}}
+
+body.focus .top,body.focus #foot,body.focus nav.tabs{opacity:.3;filter:blur(1.5px) saturate(.6);transition:opacity .35s,filter .35s}body.focus .top:hover,body.focus .top:focus-within{opacity:1;filter:none}
+#view .fcdim,#view .fcon{transition:opacity .4s,filter .4s}body.focus #view .fcdim{opacity:.2;filter:saturate(.4)}@media(hover:hover){body.focus #view .fcdim{filter:blur(1.6px) saturate(.5)}}body.focus #view .fcdim:hover,body.focus #view .fcdim:focus-within{opacity:.85;filter:none}
+body.focus::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(20,40,30,.10))}
+#fcmas{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:64;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;width:220px}#fcmas[hidden]{display:none}
+#fcmas .fcmi{width:120px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));animation:fcbob 3.2s ease-in-out infinite}
+.fcbub{background:var(--card,#fff);border:2px solid color-mix(in srgb,var(--pri) 40%,transparent);border-radius:16px 16px 16px 4px;padding:8px 11px;margin:0 0 4px 30px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:2px;font:600 13.5px var(--ui);color:var(--ink,#1f2d27);animation:fcpop .35s}
+.fcbub b{color:var(--pri);font-size:17px}
+@keyframes fcbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fcpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:1100px){#fcmas{width:170px}#fcmas .fcmi{width:84px}}
+@media(max-width:640px){#fcmas{bottom:104px;left:6px;width:150px}#fcmas:not(.talk) .fcbub{display:none}#fcmas .fcmi{width:58px}.fcbub{font-size:12px;margin-left:14px;padding:6px 9px}.fcbub b{font-size:14.5px}}
 </style>`);
- document.body.insertAdjacentHTML("beforeend",`<div id="plpop" hidden></div><div id="fcbar" role="status" hidden></div>`);
+ document.body.insertAdjacentHTML("beforeend",`<div id="plpop" hidden></div><div id="fcbar" role="status" hidden></div><button id="fcmas" type="button" hidden aria-label="Bé cỏ"></button>`);
  const tg=$(".top .tg");if(tg)tg.insertAdjacentHTML("afterbegin",`<button id="planbtn" type="button" aria-label="Lộ trình hôm nay" title="Lộ trình hôm nay"></button>`);
- $("#plpop").addEventListener("click",e=>{if(e.target.id=="plpop")plHidePop()});
+ $("#plpop").addEventListener("click",e=>{if(e.target.id=="plpop")plHidePop()});$("#fcmas").addEventListener("click",()=>{fcMi++;fcMt=Date.now();fcMs=null;fcMascot()});
  // trang chủ: chèn thẻ lộ trình trên 4 thẻ lớn
  const H=VIEWS.home;VIEWS.home=()=>{const s=H();const i=s.indexOf('<div class="htabs"');return i<0?plCardHTML()+s:s.slice(0,i)+plCardHTML()+s.slice(i)};
  setTimeout(()=>{fcApply();const w=$("#welcome");if(PLST.shown!=dkey()&&!FC.on&&(!w||w.hidden)){PLST.shown=dkey();plSave();plShowPop()}},400);
@@ -3214,7 +3246,7 @@ function anCanvas(){let c=AN.el.querySelector("canvas.ancv");if(!c){c=document.c
 function anDraw(){if(!AN.el)return;const D=ANST[AN.key],c=anCanvas(),W=AN.el.clientWidth,H=AN.el.scrollHeight,r=devicePixelRatio||1;
  if(c.width!=Math.round(W*r)||c.height!=Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r);c.style.width=W+"px";c.style.height=H+"px"}
  const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);if(!D||!D.pen.length)return;const B=anBlocks(),er=AN.el.getBoundingClientRect();
- D.pen.forEach(s=>{const b=B[s.pi];if(!b)return;const br=b.getBoundingClientRect(),ox=br.left-er.left,oy=br.top-er.top;s._o=[ox,oy,W];g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin="round";g.globalAlpha=s.hl?.35:1;g.beginPath();s.p.forEach((q,j)=>{const x=ox+q[0]*W,y=oy+q[1]*W;j?g.lineTo(x,y):g.moveTo(x,y)});if(s.p.length==1)g.lineTo(ox+s.p[0][0]*W+.1,oy+s.p[0][1]*W);g.stroke()});g.globalAlpha=1}
+ D.pen.forEach(s=>{const b=B[s.pi];if(!b)return;const br=b.getBoundingClientRect(),ox=br.left-er.left,oy=br.top-er.top;s._o=[ox,oy,W];g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin="round";g.globalAlpha=s.hl?.35:1;g.beginPath();const P=s.p.map(q=>[ox+q[0]*W,oy+q[1]*W]);g.moveTo(P[0][0],P[0][1]);for(let j=1;j<P.length-1;j++){const mx=(P[j][0]+P[j+1][0])/2,my=(P[j][1]+P[j+1][1])/2;g.quadraticCurveTo(P[j][0],P[j][1],mx,my)}if(P.length>1)g.lineTo(P[P.length-1][0],P[P.length-1][1]);if(s.p.length==1)g.lineTo(ox+s.p[0][0]*W+.1,oy+s.p[0][1]*W);g.stroke()});g.globalAlpha=1}
 function anPush(){const D=anData();AN.undo.push(JSON.stringify({hl:D.hl,nt:D.nt,pen:D.pen.map(s=>({pi:s.pi,c:s.c,w:s.w,hl:s.hl,p:s.p}))}));if(AN.undo.length>40)AN.undo.shift()}
 function anCommit(){const D=anData();D.t=Date.now();if(!D.hl.length&&!D.nt.length&&!D.pen.length)delete ANST[AN.key];anSave();anPaint();anTb()}
 // ---- thao tác bằng ngón tay / chuột
@@ -3225,9 +3257,9 @@ function anDown(e){if(!AN.open||AN.tool=="off"||e.target.closest(".anpin,.annote
   const br=B[pi]?B[pi].getBoundingClientRect():er;AN.drag={t:"pen",s:{pi,c:AN.pc,w:AN.pc=="#ffe066"?14:2.6,hl:AN.pc=="#ffe066"?1:0,p:[]},ox:br.left-er.left,oy:br.top-er.top};anPenAdd(x,y)}
  else if(AN.tool=="er"){AN.drag={t:"er",hit:0};anPush();anErase(e)}
  else if(AN.tool=="tx"){const o=anCaret(e.clientX,e.clientY);if(o!=null)anEdit(-1,o,e.clientX,e.clientY)}}
-function anPenAdd(x,y){const d=AN.drag,W=AN.el.clientWidth;d.s.p.push([+((x-d.ox)/W).toFixed(4),+((y-d.oy)/W).toFixed(4)]);const g=AN.cv.getContext("2d"),p=d.s.p,n=p.length;g.strokeStyle=d.s.c;g.lineWidth=d.s.w;g.globalAlpha=d.s.hl?.35:1;g.lineCap=g.lineJoin="round";g.beginPath();const a=p[Math.max(0,n-2)];g.moveTo(d.ox+a[0]*W,d.oy+a[1]*W);g.lineTo(d.ox+p[n-1][0]*W+.1,d.oy+p[n-1][1]*W);g.stroke()}
+function anPenAdd(x,y){const d=AN.drag,W=AN.el.clientWidth,lp=d.s.p[d.s.p.length-1];if(lp&&Math.hypot(lp[0]*W+d.ox-x,lp[1]*W+d.oy-y)<0.8)return;d.s.p.push([+((x-d.ox)/W).toFixed(4),+((y-d.oy)/W).toFixed(4)]);const g=AN.cv.getContext("2d"),p=d.s.p,n=p.length;g.strokeStyle=d.s.c;g.lineWidth=d.s.w;g.globalAlpha=d.s.hl?.35:1;g.lineCap=g.lineJoin="round";g.beginPath();const a=p[Math.max(0,n-2)];g.moveTo(d.ox+a[0]*W,d.oy+a[1]*W);g.lineTo(d.ox+p[n-1][0]*W+.1,d.oy+p[n-1][1]*W);g.stroke()}
 function anMove(e){const d=AN.drag;if(!d)return;e.preventDefault();
- if(d.t=="pen"){const[x,y]=anXY(e);anPenAdd(x,y)}
+ if(d.t=="pen"){const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(v=>{const[x,y]=anXY(v);anPenAdd(x,y)})}
  else if(d.t=="hl"){const o=anCaret(e.clientX,e.clientY);if(o==null||o==d.e)return;d.e=o;if(d.s==null)d.s=o;anUnwrap("mark.antmp");anWrap(Math.min(d.s,d.e),Math.max(d.s,d.e),"anhl antmp",AN.hc)}
  else if(d.t=="er")anErase(e)}
 function anUp(e){const d=AN.drag;AN.drag=null;if(!d)return;const D=anData();
@@ -3257,7 +3289,7 @@ function anTb(){const f=$("#anfab"),t=$("#antb");if(!AN.el){f.hidden=true;t.hidd
  t.innerHTML=`<div class="anrow">${T.map(x=>`<button class="antool ${AN.tool==x[0]?"on":""}" data-an="tool" data-t="${x[0]}"><span>${x[1]}</span><small>${x[2]}</small></button>`).join("")}<span class="ansep"></span><button class="antool" data-an="undo" ${AN.undo.length?"":"disabled"}><span>↶</span><small>Hoàn tác</small></button><button class="antool ${AN.clr?"warn":""}" data-an="clr" ${n?"":"disabled"}><span>🗑</span><small>${AN.clr?"Chắc chưa?":"Xoá hết"}</small></button><button class="antool" data-an="save"><span>💾</span><small>Lưu</small></button><button class="antool" data-an="close"><span>✕</span><small>Đóng</small></button></div>${cols?`<div class="anrow ancols">${cols}</div>`:""}<div class="anhint">${hint}</div>`}
 function anMount(){const[el,key]=anTarget();
  if(el!==AN.el){if(AN.el&&AN._ro)AN._ro.disconnect();AN.el=el;if(key!==AN.key){AN.undo=[];AN.clr=0}AN.key=key;
-  if(el){el.classList.add("anwrap");el.addEventListener("pointerdown",anDown);el.addEventListener("pointermove",anMove);el.addEventListener("pointerup",anUp);el.addEventListener("pointercancel",anUp);
+  if(el){el.classList.add("anwrap");el.addEventListener("pointerdown",anDown);el.addEventListener("pointermove",anMove);el.addEventListener("pointerup",anUp);el.addEventListener("pointercancel",anUp);const tb=ev=>{if(AN.open&&AN.tool!="off"&&!ev.target.closest(".anpin"))ev.preventDefault()};el.addEventListener("touchstart",tb,{passive:false});el.addEventListener("touchmove",tb,{passive:false});
    anPaint();if(window.ResizeObserver){let tm;AN._ro=new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(anDraw,80)});AN._ro.observe(el)}}}
  if(!el)$("#annote").hidden=true;anTb()}
 document.addEventListener("click",e=>{const p=e.target.closest(".anpin");if(p&&AN.el&&AN.el.contains(p)){e.preventDefault();e.stopPropagation();if(AN.open&&AN.tool=="er"){anPush();anData().nt.splice(+p.dataset.ni,1);anCommit()}else anShow(+p.dataset.ni,p);return}
@@ -3278,7 +3310,7 @@ document.addEventListener("click",e=>{const p=e.target.closest(".anpin");if(p&&A
  anTb()},true);
 (()=>{document.head.insertAdjacentHTML("beforeend",`<style>
 .anwrap{position:relative}.anwrap canvas.ancv{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
-.anwrap.anmode{-webkit-user-select:none;user-select:none;touch-action:none;cursor:crosshair}.anwrap[data-antool=tx]{cursor:text}.anwrap[data-antool=er]{cursor:cell}
+.anwrap.anmode{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:crosshair}.anwrap[data-antool=tx]{cursor:text}.anwrap[data-antool=er]{cursor:cell}
 mark.anhl{color:inherit;border-radius:3px;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}mark.antmp{opacity:.75}
 .anpin{border:0;background:#fff3bf;border-radius:8px;padding:0 3px;margin:0 2px;font-size:.8em;line-height:1.4;cursor:pointer;box-shadow:0 1px 0 #e9c46a;vertical-align:.15em}
 #anfab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:65;border:0;border-radius:99px;padding:11px 16px;background:var(--pri);color:var(--on-pri,#fff);font:800 15px var(--ui);box-shadow:0 4px 0 color-mix(in srgb,var(--pri) 60%,#000),0 6px 18px rgba(0,0,0,.2);cursor:pointer;display:flex;gap:6px;align-items:center}#anfab[hidden]{display:none}
