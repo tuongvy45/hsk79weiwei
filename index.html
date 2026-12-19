@@ -3404,7 +3404,7 @@ function anPaint(){if(!AN.el)return;anUnwrap("mark.anhl");AN.el.querySelectorAll
 // ---- bút vẽ: neo theo đoạn văn để không lệch khi đổi cỡ chữ
 const anBlocks=()=>[...AN.el.querySelectorAll("p,h2,h3,figure,li,ol,.para")].filter(b=>!b.closest("[data-anskip]")&&!b.querySelector("p,h3,.para,li"));
 function anCanvas(){let c=AN.el.querySelector("canvas.ancv");if(!c){c=document.createElement("canvas");c.className="ancv";c.dataset.anskip=1;AN.el.appendChild(c)}AN.cv=c;return c}
-function anDraw(){if(!AN.el)return;const D=ANST[AN.key],c=anCanvas(),W=AN.el.clientWidth,H=AN.el.scrollHeight,r=devicePixelRatio||1;
+function anDraw(){if(!AN.el)return;const D=ANST[AN.key],c=anCanvas(),W=AN.el.clientWidth,H=AN.el.scrollHeight,r=Math.max(.25,Math.min(devicePixelRatio||1,Math.sqrt(15e6/Math.max(1,W*H)),16000/Math.max(1,H)));
  if(c.width!=Math.round(W*r)||c.height!=Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r);c.style.width=W+"px";c.style.height=H+"px"}
  const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);if(!D||!D.pen.length)return;const B=anBlocks(),er=AN.el.getBoundingClientRect();
  D.pen.forEach(s=>{const b=B[s.pi];if(!b)return;const br=b.getBoundingClientRect(),ox=br.left-er.left,oy=br.top-er.top;s._o=[ox,oy,W];g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin="round";g.globalAlpha=s.hl?.35:1;g.beginPath();const P=s.p.map(q=>[ox+q[0]*W,oy+q[1]*W]);g.moveTo(P[0][0],P[0][1]);for(let j=1;j<P.length-1;j++){const mx=(P[j][0]+P[j+1][0])/2,my=(P[j][1]+P[j+1][1])/2;g.quadraticCurveTo(P[j][0],P[j][1],mx,my)}if(P.length>1)g.lineTo(P[P.length-1][0],P[P.length-1][1]);if(s.p.length==1)g.lineTo(ox+s.p[0][0]*W+.1,oy+s.p[0][1]*W);g.stroke()});g.globalAlpha=1}
