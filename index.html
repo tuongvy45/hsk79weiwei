@@ -3380,7 +3380,7 @@ body.focus::before{content:"";position:fixed;inset:0;pointer-events:none;z-index
  setTimeout(()=>{fcApply();const w=$("#welcome");if(PLST.shown!=dkey()&&!FC.on&&(!w||w.hidden)){PLST.shown=dkey();plSave();plShowPop()}},400);
 })();
 // ===== GHI CHÚ TRÊN BÀI ĐỌC: tô màu, bút vẽ, ghi chú chữ, tẩy, hoàn tác. Lưu: ghichu.v1 {khoá:{hl:[[đầu,cuối,màu]],nt:[[vị trí,chữ]],pen:[{pi,c,w,p:[[x,y]]}],t}}
-const ANST=xLoad("ghichu.v1",{});const anSave=()=>{xSave("ghichu.v1",ANST)};
+const ANST=xLoad("ghichu.v1",{});const anSave=()=>{if(window._restoring)return;try{localStorage.setItem("ghichu.v1",JSON.stringify(ANST,(k,v)=>k[0]=="_"?undefined:v))}catch(e){}};
 const ANHL=["#ffe066","#b2f2bb","#ffc9de","#a5d8ff"],ANPEN=["#e03131","#1c7ed6","#2b8a3e","#212529"];
 let AN={sm:(()=>{try{const v=localStorage.getItem("hsk.ansm");return v==null?1:+v}catch(e){return 1}})(),fg:(()=>{try{return localStorage.getItem("hsk.anfg")=="1"}catch(e){return false}})(),open:0,pw:1,tool:"hl",hc:ANHL[0],pc:ANPEN[0],el:null,key:null,undo:[],cv:null,drag:null,clr:0};
 function anTarget(){
@@ -3396,6 +3396,20 @@ function anCaret(x,y){let n,o;if(document.caretPositionFromPoint){const p=docume
  if(!n||!AN.el.contains(n)||anSkip(n))return null;return anOff(n,o)}
 function anWrap(s,e,cls,col,idx){if(e<=s)return;for(const [n,o] of anTexts()){const a=Math.max(s,o),b=Math.min(e,o+n.data.length);if(a>=b)continue;
   let t=n;if(b-o<t.data.length)t.splitText(b-o);if(a-o>0)t=t.splitText(a-o);const m=document.createElement("mark");m.className=cls;m.style.background=col;if(idx!=null)m.dataset.hi=idx;t.parentNode.insertBefore(m,t);m.appendChild(t)}}
+// nét bút neo vào 1 chữ: toạ độ tính theo cỡ chữ (em) từ góc chữ đó, nên chữ xuống dòng khác nhau (điện thoại/iPad) nét vẫn theo chữ
+function anCharRect(L,off){for(const [n,o] of L)if(off>=o&&off<o+n.data.length){const r=document.createRange();r.setStart(n,off-o);r.setEnd(n,off-o+1);const b=r.getBoundingClientRect();if(!b.width&&!b.height)return null;return [b,parseFloat(getComputedStyle(n.parentElement).fontSize)||16]}return null}
+function anAnchor(s){const er=AN.el.getBoundingClientRect(),B=anBlocks(),blk=B[s.pi],L=anTexts(),W=AN.el.clientWidth,d=AN.drag||{},bx=d.ox||0,by=d.oy||0;
+ // các chữ của đoạn văn (vị trí trên màn hình), gom theo dòng
+ const C=[];for(const [n,o] of L){if(blk&&!blk.contains(n))continue;for(let i=0;i<n.data.length;i++){if(/\s/.test(n.data[i]))continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();if(!b.width)continue;C.push({o:o+i,l:b.left-er.left,t:b.top-er.top,r:b.right-er.left,b:b.bottom-er.top})}}
+ if(!C.length)return;const P=s.p.map(q=>[bx+q[0]*W,by+q[1]*W]);
+ const near=(x,y,cs)=>{let best=null,bd=1e9;for(const c of cs){const ex=Math.max(c.l-x,0,x-c.r),ey=c.t>y?(c.t-y)*.8:Math.max(0,y-c.b)*1.2,dd=ex+ey;if(dd<bd){bd=dd;best=c}}return best};
+ // dòng được nhiều điểm của nét chọn nhất = dòng neo
+ const vote={};P.forEach(([x,y])=>{const c=near(x,y,C);if(c){const k=Math.round(c.t);vote[k]=(vote[k]||0)+1}});
+ const top=+Object.keys(vote).sort((a,b)=>vote[b]-vote[a])[0],line=C.filter(c=>Math.abs(c.t-top)<4);if(!line.length)return;
+ const cr=anCharRect(L,line[0].o);if(!cr)return;const f=cr[1];
+ // mỗi điểm neo vào chữ gần nhất theo chiều ngang trong dòng đó
+ const q=P.map(([x,y])=>{let c=line[0],bd=1e9;for(const z of line){const dd=Math.max(z.l-x,0,x-z.r)+Math.abs((z.l+z.r)/2-x)*.001;if(dd<bd){bd=dd;c=z}}return [c.o,+((x-c.l)/f).toFixed(3),+((y-c.t)/f).toFixed(3)]});
+ const a=q[0][0];s.a=a;s.f=+f.toFixed(2);s.q=q.map(z=>[z[0]-a,z[1],z[2]])}
 function anUnwrap(sel){AN.el.querySelectorAll(sel).forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()})}
 function anPinAt(off,i){for(const [n,o] of anTexts()){if(off>=o&&off<=o+n.data.length){const t=off-o<n.data.length?n.splitText(off-o):null;const b=document.createElement("button");b.type="button";b.className="anpin";b.dataset.anskip=1;b.dataset.ni=i;b.textContent="📝";b.title="Ghi chú";n.parentNode.insertBefore(b,t||n.nextSibling);return}}}
 function anPaint(){if(!AN.el)return;anUnwrap("mark.anhl");AN.el.querySelectorAll(".anpin").forEach(b=>{const p=b.parentNode;b.remove();p.normalize()});
@@ -3406,9 +3420,18 @@ const anBlocks=()=>[...AN.el.querySelectorAll("p,h2,h3,figure,li,ol,.para")].fil
 function anCanvas(){let c=AN.el.querySelector("canvas.ancv");if(!c){c=document.createElement("canvas");c.className="ancv";c.dataset.anskip=1;AN.el.appendChild(c)}AN.cv=c;return c}
 function anDraw(){if(!AN.el)return;const D=ANST[AN.key],c=anCanvas(),W=AN.el.clientWidth,H=AN.el.scrollHeight,r=Math.max(.25,Math.min(devicePixelRatio||1,Math.sqrt(15e6/Math.max(1,W*H)),16000/Math.max(1,H)));
  if(c.width!=Math.round(W*r)||c.height!=Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r);c.style.width=W+"px";c.style.height=H+"px"}
- const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);if(!D||!D.pen.length)return;const B=anBlocks(),er=AN.el.getBoundingClientRect();
- D.pen.forEach(s=>{const b=B[s.pi];if(!b)return;const br=b.getBoundingClientRect(),ox=br.left-er.left,oy=br.top-er.top;s._o=[ox,oy,W];g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin="round";g.globalAlpha=s.hl?.35:1;g.beginPath();const P=s.p.map(q=>[ox+q[0]*W,oy+q[1]*W]);g.moveTo(P[0][0],P[0][1]);for(let j=1;j<P.length-1;j++){const mx=(P[j][0]+P[j+1][0])/2,my=(P[j][1]+P[j+1][1])/2;g.quadraticCurveTo(P[j][0],P[j][1],mx,my)}if(P.length>1)g.lineTo(P[P.length-1][0],P[P.length-1][1]);if(s.p.length==1)g.lineTo(ox+s.p[0][0]*W+.1,oy+s.p[0][1]*W);g.stroke()});g.globalAlpha=1}
-function anPush(){const D=anData();AN.undo.push(JSON.stringify({hl:D.hl,nt:D.nt,pen:D.pen.map(s=>({pi:s.pi,c:s.c,w:s.w,hl:s.hl,p:s.p}))}));if(AN.undo.length>40)AN.undo.shift()}
+ const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);if(!D||!D.pen.length)return;const B=anBlocks(),er=AN.el.getBoundingClientRect(),TL=anTexts();
+let mig=0;const RC={};const rc=o=>o in RC?RC[o]:(RC[o]=anCharRect(TL,o));
+ D.pen.forEach(s=>{let SG=[],lw=s.w;
+  if(s.a!=null&&s.q&&s.q[0]&&s.q[0].length==3&&rc(s.a)){const f0=rc(s.a)[1];lw=s.w*f0/(s.f||f0);let cur=[],lt=null;
+   for(const z of s.q){const cr=rc(s.a+z[0]);if(!cr)continue;const[b,f]=cr,x=b.left-er.left+z[1]*f,y=b.top-er.top+z[2]*f;if(lt!=null&&Math.abs(b.top-lt)>f*.5&&cur.length){SG.push(cur);cur=[]}lt=b.top;cur.push([x,y])}
+   if(cur.length)SG.push(cur)}
+  else{const b=B[s.pi];if(!b)return;const br=b.getBoundingClientRect(),ox=br.left-er.left,oy=br.top-er.top;SG=[s.p.map(q=>[ox+q[0]*W,oy+q[1]*W])];
+   // nét vẽ kiểu cũ: mở trên iPad (nơi đã vẽ) thì tự chuyển sang neo theo chữ
+   if(anTouch()&&innerWidth>=700&&!AN.drag){const sv=AN.drag;AN.drag={ox,oy};try{anAnchor(s);if(s.q)mig=1}catch(_){}AN.drag=sv}}
+  s._P=SG.flat();g.strokeStyle=s.c;g.lineWidth=lw;g.lineCap=g.lineJoin="round";g.globalAlpha=s.hl?.35:1;
+  SG.forEach(P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let j=1;j<P.length-1;j++){const mx=(P[j][0]+P[j+1][0])/2,my=(P[j][1]+P[j+1][1])/2;g.quadraticCurveTo(P[j][0],P[j][1],mx,my)}if(P.length>1)g.lineTo(P[P.length-1][0],P[P.length-1][1]);else g.lineTo(P[0][0]+.1,P[0][1]);g.stroke()})});g.globalAlpha=1;if(mig){D.t=Date.now();anSave()}}
+function anPush(){const D=anData();AN.undo.push(JSON.stringify({hl:D.hl,nt:D.nt,pen:D.pen.map(s=>({pi:s.pi,c:s.c,w:s.w,hl:s.hl,p:s.p,a:s.a,f:s.f,q:s.q}))}));if(AN.undo.length>40)AN.undo.shift()}
 function anCommit(){const D=anData();D.t=Date.now();anSave();anPaint();anTb()}
 // dữ liệu ghi chú mới từ thiết bị khác (đồng bộ) → nạp lại và vẽ lại, không cần tải lại trang
 window.anReload=()=>{if(AN.drag)return false;const o=xLoad("ghichu.v1",{});for(const k in ANST)delete ANST[k];Object.assign(ANST,o);anPaint();anTb();return true};
@@ -3427,14 +3450,14 @@ function anMove(e){const d=AN.drag;if(!d)return;e.preventDefault();
  else if(d.t=="hl"){const o=anCaret(e.clientX,e.clientY);if(o==null||o==d.e)return;d.e=o;if(d.s==null)d.s=o;anUnwrap("mark.antmp");anWrap(Math.min(d.s,d.e),Math.max(d.s,d.e),"anhl antmp",AN.hc)}
  else if(d.t=="er")anErase(e)}
 function anUp(e){const d=AN.drag;AN.drag=null;if(!d)return;const D=anData();
- if(d.t=="pen"){if(d.lr&&AN.sm){AN.drag=d;for(let k=1;k<=3;k++)anPenAdd(d.sx+(d.lr[0]-d.sx)*k/3,d.sy+(d.lr[1]-d.sy)*k/3,1);AN.drag=null}if(d.s.p.length){anPush();D.pen.push(d.s);anCommit()}}
+ if(d.t=="pen"){if(d.lr&&AN.sm){AN.drag=d;for(let k=1;k<=3;k++)anPenAdd(d.sx+(d.lr[0]-d.sx)*k/3,d.sy+(d.lr[1]-d.sy)*k/3,1);AN.drag=null}if(d.s.p.length){AN.drag=d;try{anAnchor(d.s)}catch(_){}AN.drag=null;anPush();D.pen.push(d.s);anCommit()}}
  else if(d.t=="hl"){anUnwrap("mark.antmp");if(d.s==null)return;let s=Math.min(d.s,d.e),t=Math.max(d.s,d.e);
   if(s==t){const L=anTexts(),hit=L.find(([n,o])=>s>=o&&s<o+n.data.length);if(!hit)return;const w=hit[0].parentNode.closest&&hit[0].parentNode.closest(".bw,.w,[data-w]");if(w&&AN.el.contains(w)){const a=anOff(w,0);s=a;t=a+w.textContent.length}else t=s+1}
   anPush();D.hl=D.hl.filter(h=>h[1]<=s||h[0]>=t||(h[0]<s&&(h[1]=s,true))||(h[1]>t&&(h[0]=t,true))).filter(h=>h[1]>h[0]);D.hl.push([s,t,AN.hc]);anCommit()}
  else if(d.t=="er"){if(d.hit)anCommit();else AN.undo.pop()}}
 function anErase(e){const D=anData(),el=document.elementFromPoint(e.clientX,e.clientY);let hit=0;
  const m=el&&el.closest("mark.anhl");if(m&&m.dataset.hi!=null){const i=+m.dataset.hi;if(D.hl[i]){D.hl[i]=null;hit=1}}
- const[x,y]=anXY(e),W=AN.el.clientWidth;D.pen.forEach((s,i)=>{if(!s||!s._o)return;const[ox,oy]=s._o;if(s.p.some(q=>Math.hypot(ox+q[0]*W-x,oy+q[1]*W-y)<16)){D.pen[i]=null;hit=1}});
+ const[x,y]=anXY(e),W=AN.el.clientWidth;D.pen.forEach((s,i)=>{if(!s||!s._P)return;if(s._P.some(q=>Math.hypot(q[0]-x,q[1]-y)<16)){D.pen[i]=null;hit=1}});
  if(hit){D.hl=D.hl.filter(Boolean);D.pen=D.pen.filter(Boolean);AN.drag.hit=1;anSave();anPaint()}}
 // ---- ghi chú chữ
 function anEdit(i,off,cx,cy){const D=anData(),x=i>=0?D.nt[i]:[off,""];const b=$("#annote");
